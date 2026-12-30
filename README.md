@@ -2,7 +2,11 @@
 
 **[Try the public demo](https://qaferenc.github.io/AI-RAG-Fullstack-Testing/)** · [Browser tests](frontend/tests/banking.spec.ts) · [Backend tests](backend/tests)
 
-Select **Mortgage deposit** to see a sourced answer, then **Unknown rate** to check how missing information is handled. The GitHub Pages demo uses browser-side keyword rules over the same seven fictional facts. Questions stay in your browser. The full application below uses FastAPI and Gemini.
+Select **Mortgage deposit** to calculate the deposit on a sample property, then ask “What about 15%?” to compare it with the minimum. Clear resets the last topic. Try **Unknown rate** to see how missing information is handled.
+
+The GitHub Pages demo uses browser-side rules over seven fictional facts. It recognizes common phrases, compares numbers with limits and calculates example costs. Unusual wording and complex questions can still be misinterpreted. Questions stay in your browser. The full application below uses FastAPI and Gemini.
+
+Run `npm run test:demo` in `frontend` for the [demo-specific Playwright checks](frontend/tests/demo.spec.ts). Set `DEMO_URL` to the public URL with its trailing slash to run against the deployed version.
 
 To reproduce the static demo, run `npm ci` and `npm run build:demo` in `frontend`. Publish the contents of `dist` with an empty `.nojekyll` file to the root of the `gh-pages` branch. Changes on `main` require a new deployment.
 

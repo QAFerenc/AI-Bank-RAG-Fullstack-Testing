@@ -15,7 +15,7 @@ for (const [question, answer, source] of [
   ['What percentage is the mortgage deposit?', deposit, 'mortgage.txt'],
   ['What do you charge each month for an account?', monthlyFee, 'accounts.txt'],
   ['How much is the monthly maintenance fee?', monthlyFee, 'accounts.txt'],
-  ['Is my bank account free?', monthlyFee, 'accounts.txt'],
+  ['Is my bank account free?', 'Opening a standard bank account is free. ' + monthlyFee, 'accounts.txt'],
   ['How much to open a bank account?', 'Opening a standard bank account is free.', 'accounts.txt'],
   ['What is the APR on a personal loan?', missing, 'loans.txt'],
   ['Is the home loan interest rate 20%?', missing, 'mortgage.txt'],
@@ -43,3 +43,56 @@ for (const [question, answer, source] of [
     await expect(page.getByTestId('source')).toHaveText('Source: ' + source)
   })
 }
+
+const scenarios: [string, string[]][] = [
+  ['I’m 44. Can I borrow €20,000 for 4 years?', ['At 44', 'EUR 20,000 is within', 'term is within']],
+  ['How long does it take to get a loan approved?', [missing]],
+  ['How long can I take to repay a personal loan?', ['60 months']],
+  ['What is the minimum personal loan amount?', [missing]],
+  ['I am 44 years, can I take a loan?', [adult]],
+  ['Can my son get a loan? He is 21.', ['person aged 21', 'Approval is not guaranteed']],
+  ['How much can I borrow and what is the interest rate?', ['EUR 25,000', missing]],
+  ['What is the loan limit and how much is a mortgage deposit?', ['EUR 25,000', '20%']],
+  ['Can I repay a loan in 72mo?', ['term exceeds', '60 months']],
+  ['Can I borrow €30,000 for six years?', ['exceeds the limit by EUR 5,000', 'term exceeds', '60 months']],
+  ['I am 44 yo, can I take a loan of 20k?', ['At 44', 'EUR 20,000 is within', 'Approval is not guaranteed']],
+  ['Could I borrow 25 thousand euros over five years?', ['EUR 25,000 is within', 'term is within']],
+  ['I’m seventeen, would I qualify for a personal loan?', ['No.', '18 years']],
+  ['How much can I borrow and how long do I have to pay it back?', ['EUR 25,000', '60 months']],
+  ['What are the requirements for a personal loan?', ['18 years', 'EUR 25,000', '60 months']],
+  ['Tell me about mortgages', ['20%', '30 years']],
+  ['Is 15% down enough?', ['short by 5 percentage points', '20%']],
+  ['What deposit would I need on a €250,000 house?', ['20%', 'EUR 50,000']],
+  ['Can I get a 35-year mortgage with a 10% down payment?', ['short by 10', 'term exceeds', '30 years']],
+  ['What is the minimun mortage depsoit?', ['20%']],
+  ['Is it free to open an account and what does it cost per month?', ['free', 'EUR 5']],
+  ['What will my bank account cost over 12 months?', ['EUR 5', 'EUR 60']],
+  ['Can I get a loan approved online?', [missing]],
+  ['How much are the monthly repayments on a €10,000 loan?', [missing]],
+  ['What is the maximum age for a personal loan?', [missing]],
+  ['What are your opening hours?', [missing]],
+]
+
+for (const [question, parts] of scenarios) {
+  test(question, async ({ page }) => {
+    await page.goto('./')
+    await page.getByTestId('question').fill(question)
+    await page.getByTestId('ask-button').click()
+    for (const part of parts) await expect(page.getByTestId('answer')).toContainText(part)
+  })
+}
+
+test('remembers the last topic until Clear', async ({ page }) => {
+  await page.goto('./')
+  const ask = async (q: string) => {
+    await page.getByTestId('question').fill(q)
+    await page.getByTestId('ask-button').click()
+  }
+  await ask('Mortgage deposit?')
+  await ask('What about 15%?')
+  await expect(page.getByTestId('answer')).toContainText('short by 5')
+  await page.getByTestId('clear-button').click()
+  await ask('What about 15%?')
+  await expect(page.getByTestId('answer')).toHaveText(missing)
+  await expect(page.getByTestId('source')).toBeHidden()
+})

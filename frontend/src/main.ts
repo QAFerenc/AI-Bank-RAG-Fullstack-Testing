@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { demoAnswer, showExamples } from './demo'
+import { demoAnswer, showExamples, type Topic } from './demo'
 
 const form = document.querySelector('form')!
 const question = document.querySelector('textarea')!
@@ -12,7 +12,14 @@ const error = document.querySelector<HTMLElement>('[data-testid=error]')!
 const placeholder = answer.textContent
 let pending: AbortController | undefined
 const demo = import.meta.env.MODE === 'demo'
-if (demo) showExamples(form, question)
+let previous: Topic | undefined
+const hint = document.createElement('p')
+hint.className = 'hint'
+hint.hidden = true
+if (demo) {
+  showExamples(form, question)
+  answer.after(hint)
+}
 
 async function askBackend(text: string, signal: AbortSignal) {
   const response = await fetch('/ask', {
@@ -33,12 +40,14 @@ function update() {
 }
 
 function clearResult() {
+  hint.hidden = true
   source.hidden = error.hidden = answer.hidden = true
   source.textContent = error.textContent = answer.textContent = ''
 }
 
 question.addEventListener('input', update)
 form.addEventListener('reset', () => {
+  previous = undefined
   pending?.abort()
   pending = undefined
   question.value = ''
@@ -60,8 +69,13 @@ form.addEventListener('submit', async event => {
   const timer = setTimeout(() => controller.abort(), 30000)
   try {
     const text = question.value.trim()
-    const data = demo ? demoAnswer(text) : await askBackend(text, controller.signal)
+    const data = demo ? demoAnswer(text, previous) : await askBackend(text, controller.signal)
     if (pending !== controller) return
+    if (demo) {
+      previous = data.topic
+      hint.textContent = data.hint
+      hint.hidden = !data.hint
+    }
     answer.classList.remove('empty')
     answer.textContent = data.answer
     answer.hidden = false
