@@ -5,6 +5,13 @@
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px }
 .examples button { padding: 6px 12px; border: 1px solid #bdd5c8; border-radius: 20px }
 .examples button:hover { background: #e4eee6 }
+.examples button[aria-pressed="true"] {
+  background: #10644f;
+  border-color: #10644f;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .demo-note { margin: 20px auto 0; max-width: 650px; text-align: center; color: #426157 }
 .demo-note a { color: #10644f; font-weight: 600 }
 body {

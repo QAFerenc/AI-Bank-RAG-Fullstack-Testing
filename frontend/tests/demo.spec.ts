@@ -6,6 +6,24 @@ const deposit = 'The minimum mortgage deposit is 20%.'
 const monthlyFee = 'The monthly account fee is EUR 5.'
 const missing = 'Insufficient information.'
 const generalAge = rule + ' The documents do not specify a minimum age for other banking products.'
+test('highlights only the selected example until editing or clearing', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('.brand')).toHaveText('Test Bank')
+  const active = page.locator('.examples [aria-pressed="true"]')
+  await expect(active).toHaveCount(0)
+  for (const name of ['Loan age', 'Account fee', 'Mortgage deposit', 'Unknown rate', 'Lost card', 'Transfers']) {
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(active).toHaveText(name)
+    await expect(active).toHaveCSS('background-color', 'rgb(16, 100, 79)')
+  }
+  await page.getByTestId('question').fill('What are the ATM fees?')
+  await expect(active).toHaveCount(0)
+  await page.getByTestId('ask-button').click()
+  await expect(page.getByTestId('answer')).toHaveText('Test Bank charges no fee at its own ATMs. Other ATM operators may charge a fee.')
+  await page.getByRole('button', { name: 'Loan age' }).click()
+  await page.getByTestId('clear-button').click()
+  await expect(active).toHaveCount(0)
+})
 test('celebration respects reduced motion and can be paused', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')

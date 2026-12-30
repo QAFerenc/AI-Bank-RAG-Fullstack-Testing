@@ -202,6 +202,11 @@ export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) 
   document.querySelector('.badge')!.textContent = 'Portfolio demo'
   const examples = document.createElement('div')
   examples.className = 'examples'
+  function clearSelection() {
+    examples.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false')
+  }
+  input.addEventListener('input', clearSelection)
+  form.addEventListener('reset', clearSelection)
   for (const [label, prompt] of [
     ['Loan age', 'I’m 44. Can I borrow €20,000 for 4 years?'],
     ['Mortgage deposit', 'What deposit would I need on a €250,000 house?'],
@@ -213,9 +218,11 @@ export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) 
     const button = document.createElement('button')
     button.type = 'button'
     button.textContent = label
+    button.setAttribute('aria-pressed', 'false')
     button.onclick = () => {
       input.value = prompt
       input.dispatchEvent(new Event('input'))
+      button.setAttribute('aria-pressed', 'true')
       form.requestSubmit()
     }
     examples.append(button)
