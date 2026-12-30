@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Banking Assistant</title>
+  <script type="module" crossorigin src="./assets/index-Cli0DJzl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-pgfZJy-Q.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M2 32 16 4h6L8 32zm10 0 11-22 4 8-7 14zm12 0 5-10 5 10z"/></svg>
+      Alder Bank
+    </div>
+    <span class="badge">Demo environment</span>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>AI Banking Assistant</h1>
+      <p>Ask about personal loans, mortgages and bank accounts.</p>
+    </section>
+    <form>
+      <div class="row">
+        <label for="question">Your question</label>
+        <button type="reset" data-testid="clear-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Clear
+        </button>
+      </div>
+      <textarea id="question" data-testid="question" maxlength="1000" required
+        placeholder="What is the minimum age for a personal loan?"></textarea>
+      <div class="row actions">
+        <span id="count">0 / 1000</span>
+        <button type="submit" data-testid="ask-button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1v6m-3-3h6"/></svg>Ask AI
+        </button>
+      </div>
+    </form>
+    <section class="result" aria-live="polite">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18 3 21V6q0-3 3-3h12q3 0 3 3v9q0 3-3 3H7ZM8 9h8m-8 4h5"/></svg>Answer</h2>
+      <p data-testid="loading" hidden>Looking through the documents…</p>
+      <p data-testid="error" role="alert" hidden></p>
+      <p data-testid="answer" class="empty">Your answer will appear here.</p>
+      <p data-testid="source" hidden></p>
+    </section>
+  </main>
+  <footer>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+    Fictional banking information for testing only.
+  </footer>
+</body>
+</html>
