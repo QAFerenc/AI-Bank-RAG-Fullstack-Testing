@@ -13,14 +13,23 @@ export function demoAnswer(question: string) {
   const source = topic && topic + '.txt'
   const unknown = { answer: 'Insufficient information.', source }
   if (!topic || /interest|rate|credit score|salary|penalty|income|insurance|balance/.test(q)) return unknown
-  const term = /repay|pay back|how long|years|months|term|duration|period/
+  const age = q.match(/\b(\d{1,3})[ -]*(?:years?|yrs?)[ -]*old\b|\b(?:aged?|at|i am|i['’]m|turned)\s+(\d{1,3})\b(?!\s*(?:months?|years?|%))/)
+  const term = /repay|pay back|how long|how many (years|months)|\bterms?\b|duration|period|\bfor \d+ (years|months)/
+  if (age || /\bage\b|how old|years? old|underage|\bminor\b/.test(q)) {
+    if (topic !== 'loans') return unknown
+    const rule = loans.split(/\r?\n/).find(line => line.includes('minimum age'))
+    const minimum = rule?.match(/(\d+) years/)
+    if (!rule || !minimum) return unknown
+    const years = Number(age?.[1] ?? age?.[2])
+    const belowMinimum = years < Number(minimum[1]) && /\b(can|could|eligible|allowed|qualify)\b/.test(q)
+    return { answer: belowMinimum ? 'No. ' + rule : rule, source }
+  }
   let fact: RegExp | undefined
   if (topic === 'mortgage') {
     if (/deposit|down payment/.test(q)) fact = /deposit/
     else if (term.test(q)) fact = /repayment/
   } else if (topic === 'loans') {
-    if (/\bage\b|how old/.test(q)) fact = /age/
-    else if (term.test(q)) fact = /repayment/
+    if (term.test(q)) fact = /repayment/
     else if (!/minimum|smallest/.test(q) && /amount|how much|maximum|limit/.test(q)) fact = /amount/
   } else if (/open|create/.test(q)) fact = /Opening/
   else if (/monthly|fee|cost/.test(q)) fact = /monthly/

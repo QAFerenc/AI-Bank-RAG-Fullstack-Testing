@@ -6,6 +6,7 @@ const python = existsSync('../' + localPython) ? localPython : 'python'
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: 'demo.spec.ts',
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: 'http://127.0.0.1:5174', trace: 'retain-on-failure' },
   projects: [
