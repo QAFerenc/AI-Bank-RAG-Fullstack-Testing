@@ -45,6 +45,25 @@ def test_unknown_rate_and_known_service(api):
     provider.assert_not_called()
 
 
+@pytest.mark.parametrize("question", ["What is the minimum age?", "Minimum age?", "How old do I need to be?"])
+def test_general_age(api, question):
+    client, provider = api
+    data = client.post("/ask", json={"question": question}).json()
+    assert data["source"] == "loans.txt"
+    assert "personal loan is 18 years" in data["answer"]
+    assert "other banking products" in data["answer"]
+    provider.assert_not_called()
+
+
+def test_age_after_mortgage(api):
+    client, provider = api
+    provider.return_value = "The minimum mortgage deposit is 20%."
+    data = client.post("/ask", json={"question": "Mortgage deposit? What is the minimum age?"}).json()
+    assert data["source"] == "mortgage.txt"
+    assert "Insufficient information." in data["answer"]
+    assert "18 years" not in data["answer"]
+
+
 def test_ask(api):
     client, provider = api
     provider.return_value = "The minimum age for a personal loan is 18 years."

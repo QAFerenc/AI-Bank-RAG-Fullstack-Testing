@@ -10,6 +10,7 @@ const source = document.querySelector<HTMLElement>('[data-testid=source]')!
 const loading = document.querySelector<HTMLElement>('[data-testid=loading]')!
 const error = document.querySelector<HTMLElement>('[data-testid=error]')!
 const placeholder = answer.textContent
+const example = document.querySelector<HTMLElement>('#example-question')!
 let pending: AbortController | undefined
 const demo = import.meta.env.MODE === 'demo'
 let previous: Topic | undefined
@@ -40,6 +41,7 @@ function update() {
 }
 
 function clearResult() {
+  example.hidden = true
   hint.hidden = true
   source.hidden = error.hidden = answer.hidden = true
   source.textContent = error.textContent = answer.textContent = ''
@@ -97,4 +99,10 @@ form.addEventListener('submit', async event => {
   }
 })
 
+// Display a local example without creating a conversation or calling the API.
+const initial = demoAnswer(question.placeholder)
+example.textContent = question.placeholder
+answer.textContent = initial.answer
+source.textContent = 'Source: ' + initial.source
+source.hidden = false
 update()

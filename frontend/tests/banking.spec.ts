@@ -12,6 +12,9 @@ test.beforeEach(async ({ page }) => {
 test('loads the assistant', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'AI Banking Assistant' })).toBeVisible()
   await expect(page.getByLabel('Your question')).toBeEditable()
+  await expect(page.locator('#example-question')).toHaveText('What is the minimum age?')
+  await expect(page.getByTestId('answer')).toContainText('personal loan is 18 years')
+  await expect(page.getByTestId('source')).toHaveText('Source: loans.txt')
   expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)
 })
 

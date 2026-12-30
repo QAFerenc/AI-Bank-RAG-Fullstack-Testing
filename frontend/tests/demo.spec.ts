@@ -5,7 +5,22 @@ const adult = 'At 44, you meet the minimum age of 18 for a personal loan. The do
 const deposit = 'The minimum mortgage deposit is 20%.'
 const monthlyFee = 'The monthly account fee is EUR 5.'
 const missing = 'Insufficient information.'
+const generalAge = rule + ' The documents do not specify a minimum age for other banking products.'
+test('shows an answered example on load without setting the last topic', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('#example-question')).toHaveText('What is the minimum age?')
+  await expect(page.getByTestId('answer')).toHaveText(generalAge)
+  await expect(page.getByTestId('source')).toHaveText('Source: loans.txt')
+  await page.getByTestId('question').fill('What about sixty months?')
+  await page.getByTestId('ask-button').click()
+  await expect(page.locator('#example-question')).toBeHidden()
+  await expect(page.getByTestId('answer')).toHaveText(missing)
+})
 for (const [question, answer, source] of [
+  ['What is the minimum age?', generalAge, 'loans.txt'],
+  ['Minimum age?', generalAge, 'loans.txt'],
+  ['How old do I need to be?', generalAge, 'loans.txt'],
+  ['What is the minimum age for driving?', missing, ''],
   ['How old do I need to be to borrow money?', rule, 'loans.txt'],
   ['What is the youngest age for personal financing?', rule, 'loans.txt'],
   ['I’m 44. Am I eligible for a personal loan?', adult, 'loans.txt'],
@@ -40,7 +55,8 @@ for (const [question, answer, source] of [
     await page.getByTestId('question').fill(question)
     await page.getByTestId('ask-button').click()
     await expect(page.getByTestId('answer')).toHaveText(answer)
-    await expect(page.getByTestId('source')).toHaveText('Source: ' + source)
+    if (source) await expect(page.getByTestId('source')).toHaveText('Source: ' + source)
+    else await expect(page.getByTestId('source')).toBeHidden()
   })
 }
 
@@ -119,8 +135,17 @@ test('remembers the last topic until Clear', async ({ page }) => {
   await ask('Mortgage deposit?')
   await ask('What about 15%?')
   await expect(page.getByTestId('answer')).toContainText('short by 5')
+  await ask('What is the minimum age?')
+  await expect(page.getByTestId('answer')).toHaveText(missing)
+  await expect(page.getByTestId('source')).toHaveText('Source: mortgage.txt')
+  await ask('Monthly account fee?')
+  await ask('What is the minimum age?')
+  await expect(page.getByTestId('answer')).toHaveText(missing)
+  await expect(page.getByTestId('source')).toHaveText('Source: accounts.txt')
   await page.getByTestId('clear-button').click()
   await ask('What about 15%?')
   await expect(page.getByTestId('answer')).toHaveText(missing)
   await expect(page.getByTestId('source')).toBeHidden()
+  await ask('What is the minimum age?')
+  await expect(page.getByTestId('answer')).toHaveText(generalAge)
 })

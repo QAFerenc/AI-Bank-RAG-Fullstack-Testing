@@ -2,6 +2,8 @@
 
 **[Try the public demo](https://qaferenc.github.io/AI-RAG-Fullstack-Testing/)** · [Browser tests](frontend/tests/banking.spec.ts) · [Backend tests](backend/tests)
 
+The page opens with an answered example, “What is the minimum age?” Only personal loans have a documented minimum age. The example runs locally and leaves the conversation empty.
+
 Select **Mortgage deposit** to calculate the deposit on a sample property, then ask “What about 15%?” to compare it with the minimum. Clear resets the last topic. Try **Unknown rate** to see how missing information is handled.
 
 The static demo uses browser-side rules over three product documents and a [shared service catalog](backend/documents/services.json). Questions stay in your browser. All products, limits and app instructions are fictional. The assistant cannot access accounts or execute transactions.
@@ -120,8 +122,8 @@ Future work could measure retrieval accuracy on paraphrases, expand the live eva
 
 | Check | Result on Windows |
 | --- | --- |
-| Python unit and API suite | 38 passed, 4 live cases deselected |
-| Static demo Chromium | 72 passed including retries |
+| Python unit and API suite | 42 passed, 4 live cases deselected |
+| Static demo Chromium | 77 passed |
 | TypeScript and Vite production build | Passed |
 | Desktop Chromium | 9 passed |
 | Mobile Chromium emulation | 9 passed |

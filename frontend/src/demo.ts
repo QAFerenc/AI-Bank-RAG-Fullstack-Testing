@@ -132,6 +132,13 @@ const entries = services.map(({ subject, intent, answer }) => ({
 }))
 
 function answerPart(q: string, previous?: Topic) {
+  const generalAge = /^(?:(?:(?:what(?: is|'s)|what about|tell me) (?:the )?)?min(?:imum)? age(?: requirement)?|how old (?:do i (?:have|need) to|must i) be)(?: please)?[.!]*$/.test(q)
+  if (generalAge && !previous) {
+    return {
+      answer: age.text + ' The documents do not specify a minimum age for other banking products.',
+      source: 'loans.txt', topic: 'loans' as const, hint: '',
+    }
+  }
   const explicit = topicFor(q)
   const followUp = /^(and|but|what about|how about|what if|can i|how (much|long|old)|is it|what does it|what is the|what's the|does it|i am|i'm|\d+|€)\b/.test(q)
   const topic = explicit ?? (followUp || rates.test(q) || asksTerm(q) || readMoney(q) !== undefined || /\b(limit|maximum|minimum|fees?|age)\b/.test(q) ? previous : undefined)

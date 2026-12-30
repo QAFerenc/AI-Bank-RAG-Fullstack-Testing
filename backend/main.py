@@ -10,6 +10,10 @@ from .llm import INSUFFICIENT, LLMError, generate_answer
 from .rag import RATES, retrieve, service_answers
 
 logger = logging.getLogger(__name__)
+GENERAL_AGE = re.compile(
+    r"(?:(?:(?:what(?: is|'s)|what about|tell me) (?:the )?)?min(?:imum)? age(?: requirement)?"
+    r"|how old (?:do i (?:have|need) to|must i) be)(?: please)?[?!.;]*"
+)
 
 
 class Question(BaseModel):
@@ -35,7 +39,16 @@ def create_app(provider: Callable[[str, str], str] = generate_answer) -> FastAPI
     def health():
         return {"status": "ok"}
 
-    def answer_one(question: str) -> Answer:
+    def answer_one(question: str, previous: str | None) -> Answer:
+        normalized = " ".join(question.casefold().replace("’", "'").split())
+        if GENERAL_AGE.fullmatch(normalized):
+            if previous and previous != "loans.txt":
+                return Answer(answer=INSUFFICIENT, source=previous)
+            loans = retrieve("personal loan")
+            rule = next(line for line in loans.context.splitlines() if "minimum age" in line)
+            if not previous:
+                rule += " The documents do not specify a minimum age for other banking products."
+            return Answer(answer=rule, source=loans.source)
         services = service_answers(question)
         document = retrieve(question)
         if RATES.search(question.casefold()) and not any(s.startswith("APR means") for s in services):
@@ -57,7 +70,9 @@ def create_app(provider: Callable[[str, str], str] = generate_answer) -> FastAPI
         parts = re.split(r"(?<=[?;])\s+|\s+and\s+(?=what\b|how\b|can\b|does\b|is\b)", body.question, flags=re.I)
         if len(parts) > 5:
             raise HTTPException(422, "Ask up to five questions at once.")
-        results = [answer_one(part) for part in parts]
+        results: list[Answer] = []
+        for part in parts:
+            results.append(answer_one(part, results[-1].source if results else None))
         return Answer(
             answer="\n".join(dict.fromkeys(r.answer for r in results)),
             source=", ".join(dict.fromkeys(r.source for r in results if r.source)) or None,

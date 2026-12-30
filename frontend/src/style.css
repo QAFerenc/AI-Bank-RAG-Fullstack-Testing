@@ -1,5 +1,6 @@
 * { box-sizing: border-box }
 [data-testid=answer] { white-space: pre-line }
+#example-question { font-weight: 600; margin-bottom: 6px }
 .hint { margin-top: 10px; color: #426157 }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px }
 .examples button { padding: 6px 12px; border: 1px solid #bdd5c8; border-radius: 20px }
