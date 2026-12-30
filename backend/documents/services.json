@@ -27,7 +27,7 @@
   {
     "subject": "atm|cash withdrawal|withdraw",
     "intent": "fees?|costs?|charges?|free",
-    "answer": "Alder Bank charges no fee at its own ATMs. Other ATM operators may charge a fee."
+    "answer": "Ferenc Test Bank charges no fee at its own ATMs. Other ATM operators may charge a fee."
   },
   {
     "subject": "contactless|tap to pay",
