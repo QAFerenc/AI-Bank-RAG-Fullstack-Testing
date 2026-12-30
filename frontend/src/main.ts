@@ -1,3 +1,6 @@
+/// <reference types="vite/client" />
+import { demoAnswer, showExamples } from './demo'
+
 const form = document.querySelector('form')!
 const question = document.querySelector('textarea')!
 const ask = document.querySelector<HTMLButtonElement>('button[type=submit]')!
@@ -8,6 +11,19 @@ const loading = document.querySelector<HTMLElement>('[data-testid=loading]')!
 const error = document.querySelector<HTMLElement>('[data-testid=error]')!
 const placeholder = answer.textContent
 let pending: AbortController | undefined
+const demo = import.meta.env.MODE === 'demo'
+if (demo) showExamples(form, question)
+
+async function askBackend(text: string, signal: AbortSignal) {
+  const response = await fetch('/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question: text }),
+    signal,
+  })
+  if (!response.ok) throw new Error('Request failed')
+  return response.json()
+}
 
 function update() {
   ask.disabled = !!pending || !question.value.trim()
@@ -43,14 +59,8 @@ form.addEventListener('submit', async event => {
   update()
   const timer = setTimeout(() => controller.abort(), 30000)
   try {
-    const response = await fetch('/ask', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: question.value.trim() }),
-      signal: controller.signal,
-    })
-    if (!response.ok) throw new Error('Request failed')
-    const data = await response.json()
+    const text = question.value.trim()
+    const data = demo ? demoAnswer(text) : await askBackend(text, controller.signal)
     if (pending !== controller) return
     answer.classList.remove('empty')
     answer.textContent = data.answer
