@@ -21,8 +21,22 @@ function correct(word: string) {
 const small = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
 const tens = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
 
+// Combine scaled groups before splitting independent questions at "and".
+function scales(text: string) {
+  return text.replace(/\b(\d) hundred(?: (?:and )?(\d{1,2})\b)?/g,
+    (_, hundreds, rest) => String(Number(hundreds) * 100 + Number(rest || 0)))
+    .replace(/\b(\d+(?:\.\d+)?)\s*(k|grand|thousand|million)\b(?: (?:and )?(\d{1,3})\b(?!\s*(?:years|months|%|yo)))?/g,
+      (_, n, unit, rest) => String(Math.round(Number(n) * (unit === 'million' ? 1000000 : 1000)) + Number(rest || 0)))
+}
+
 export function normalize(text: string) {
-  return text.toLowerCase().replace(/’/g, "'").replace(/[-_]/g, ' ')
+  return scales(text.toLowerCase().replace(/’/g, "'").replace(/[-_]/g, ' ')
+    .replace(/\b(a|one) (hundred|thousand|million)\b/g, '1 $2')
+    .replace(/\b(home|housing|house) loans?\b/g, 'mortgage')
+    .replace(/\b(accounts|mortgages|loans)\b/g, word => word.slice(0, -1))
+    .replace(/\b(a|one) year\b/g, '1 year')
+    .replace(/\b(annually|yearly|per year|each year|every year)\b/g, 'over 12 months')
+    .replace(/\bquarterly\b/g, 'over 3 months')
     .replace(/\b[a-z]+\b/g, word => {
       const n = small.indexOf(word)
       if (n >= 0) return String(n)
@@ -30,8 +44,7 @@ export function normalize(text: string) {
       return t >= 0 ? String((t + 2) * 10) : correct(word)
     })
     .replace(/\b([2-9])0\s+([1-9])\b/g, '$1$2')
-    .replace(/(\d)[, .](?=\d{3}\b)/g, '$1')
-    .replace(/\b(\d+(?:\.\d+)?)\s*(k|grand|thousand)\b/g, (_, n) => String(Math.round(Number(n) * 1000)))
+    .replace(/(\d)[, .](?=\d{3}\b)/g, '$1'))
     .replace(/\b(?:euros?|eur)(?=\b|\d)/g, '€')
     .replace(/\s*(?:per cent|percent)\b/g, '%')
     .replace(/(\d)(yrs?|years?|mos?|mths?|months?)\b/g, '$1 $2')

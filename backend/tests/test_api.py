@@ -20,6 +20,31 @@ def test_health(api):
     assert response.json() == {"status": "ok"}
 
 
+@pytest.mark.parametrize("question, expected", [
+    ("I lost my debit card", "Freeze card"),
+    ("How much cash can I withdraw at an ATM?", "EUR 500"),
+    ("How long does a transfer take?", "1 business day"),
+    ("How can I reset my password?", "Forgot password"),
+    ("What does APR stand for?", "annual percentage rate"),
+    ("What is the minimum savings account deposit?", "EUR 100"),
+])
+def test_services(api, question, expected):
+    client, provider = api
+    data = client.post("/ask", json={"question": question}).json()
+    assert expected in data["answer"]
+    assert data["source"] == "services.json"
+    provider.assert_not_called()
+
+
+def test_unknown_rate_and_known_service(api):
+    client, provider = api
+    data = client.post("/ask", json={"question": "Personal loan APR? How do I get statements?"}).json()
+    assert "Insufficient information." in data["answer"]
+    assert "PDFs" in data["answer"]
+    assert data["source"] == "loans.txt, services.json"
+    provider.assert_not_called()
+
+
 def test_ask(api):
     client, provider = api
     provider.return_value = "The minimum age for a personal loan is 18 years."

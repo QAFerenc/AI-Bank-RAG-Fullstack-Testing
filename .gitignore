@@ -11,5 +11,7 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+test-results-demo*/
+test-results-demo*/
 .venv-cache/
 .python-runtime/

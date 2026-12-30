@@ -16,9 +16,9 @@ let previous: Topic | undefined
 const hint = document.createElement('p')
 hint.className = 'hint'
 hint.hidden = true
+answer.after(hint)
 if (demo) {
   showExamples(form, question)
-  answer.after(hint)
 }
 
 async function askBackend(text: string, signal: AbortSignal) {
@@ -75,6 +75,9 @@ form.addEventListener('submit', async event => {
       previous = data.topic
       hint.textContent = data.hint
       hint.hidden = !data.hint
+    } else if (data.answer.includes('Insufficient information.') && /\b(interest|rates?|apr|apy|aer|yield|monthly repayments?)\b/i.test(text)) {
+      hint.textContent = 'The fictional bank publishes no interest rates or APRs. Try asking about loan limits or repayment periods.'
+      hint.hidden = false
     }
     answer.classList.remove('empty')
     answer.textContent = data.answer

@@ -1,0 +1,122 @@
+[
+  {
+    "subject": "debit card|bank card|my card|card",
+    "intent": "lost|stolen|missing|freeze|block|lock|misplaced",
+    "answer": "In the demo app, choose Cards → Freeze card. For a lost or stolen card, also select Report lost or stolen."
+  },
+  {
+    "subject": "card|debit card",
+    "intent": "replace|replacement|new card|expired",
+    "answer": "Request a replacement debit card under Cards → Replace card. Standard delivery takes 5 business days."
+  },
+  {
+    "subject": "card|pin",
+    "intent": "pin",
+    "answer": "View or change your debit card PIN under Cards → Manage PIN. Never share your PIN in chat."
+  },
+  {
+    "subject": "card|debit card",
+    "intent": "activate|activation",
+    "answer": "Select Cards → Activate in the demo app and confirm the last four digits."
+  },
+  {
+    "subject": "atm|cash withdrawal|withdraw|take out cash",
+    "intent": "limit|maximum|how much|daily|per day",
+    "answer": "The daily ATM withdrawal limit is EUR 500 per debit card."
+  },
+  {
+    "subject": "atm|cash withdrawal|withdraw",
+    "intent": "fees?|costs?|charges?|free",
+    "answer": "Alder Bank charges no fee at its own ATMs. Other ATM operators may charge a fee."
+  },
+  {
+    "subject": "contactless|tap to pay",
+    "intent": "limit|maximum|how much",
+    "answer": "The contactless limit is EUR 50 per payment without a PIN."
+  },
+  {
+    "subject": "transfer|transfers|send money|send|wire|sepa",
+    "intent": "how long|when|arrive|time|take|takes|speed|instant",
+    "answer": "Standard domestic euro transfers take up to 1 business day. Instant transfers usually arrive within seconds."
+  },
+  {
+    "subject": "transfer|transfers|send money|sepa",
+    "intent": "costs?|fees?|free|charges?|how much do you charge",
+    "answer": "Standard domestic euro transfers are free in the app."
+  },
+  {
+    "subject": "transfer|transfers|send|sepa",
+    "intent": "daily|limit|maximum|how much can",
+    "answer": "The daily domestic transfer limit in the app is EUR 10,000."
+  },
+  {
+    "subject": "transfer|transfers|send money",
+    "intent": "schedule|repeat|recurring|standing order",
+    "answer": "Select Payments → Scheduled transfers to set a date and frequency."
+  },
+  {
+    "subject": "iban|account number",
+    "intent": "iban|account number",
+    "answer": "Choose your account and open Account details to see your IBAN and account number."
+  },
+  {
+    "subject": "statement|statements",
+    "intent": "statement|statements",
+    "answer": "Download monthly statements as PDFs under Accounts → Statements."
+  },
+  {
+    "subject": "savings account|savings accounts",
+    "intent": "open|minimum|balance|deposit",
+    "answer": "The minimum opening deposit for a savings account is EUR 100."
+  },
+  {
+    "subject": "savings account|savings accounts",
+    "intent": "fees?|free|costs?|monthly",
+    "answer": "The savings account has no monthly maintenance fee."
+  },
+  {
+    "subject": "account|accounts",
+    "intent": "close|closing|closure",
+    "answer": "To close a standard account, clear any outstanding balance and select Account settings → Close account."
+  },
+  {
+    "subject": "account|accounts",
+    "intent": "overdraft",
+    "answer": "Standard accounts do not include an overdraft."
+  },
+  {
+    "subject": "account|accounts",
+    "intent": "paperwork|documents|identification|id|proof",
+    "answer": "Opening a standard account requires photo ID and proof of address."
+  },
+  {
+    "subject": "account|accounts",
+    "intent": "minimum balance|maintain a balance",
+    "answer": "A standard account has no minimum balance requirement."
+  },
+  {
+    "subject": "password|log in|login|sign in",
+    "intent": "reset|forgot|forgotten|locked|recover|cannot|can't",
+    "answer": "Choose Forgot password on the demo sign-in screen and follow the verification steps."
+  },
+  {
+    "subject": "loan|loans|personal loan|borrow",
+    "intent": "early repayment|repay early|pay off early|pay it off early|pay back early|pay off my loan early",
+    "answer": "Personal loans can be repaid early without a penalty."
+  },
+  {
+    "subject": "loan|loans|personal loan",
+    "intent": "documents|paperwork|identification",
+    "answer": "Personal loan applications require photo ID and proof of income."
+  },
+  {
+    "subject": "mortgage|mortgages|home loan",
+    "intent": "documents|paperwork|identification",
+    "answer": "Mortgage applications require photo ID, proof of income and evidence of the deposit."
+  },
+  {
+    "subject": "apr|apy|aer",
+    "intent": "what does|stand for|meaning|define|what is an|what is the difference",
+    "answer": "APR means annual percentage rate. APY means annual percentage yield. AER means annual equivalent rate."
+  }
+]

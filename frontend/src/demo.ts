@@ -1,6 +1,7 @@
 import loans from '../../backend/documents/loans.txt?raw'
 import mortgage from '../../backend/documents/mortgage.txt?raw'
 import accounts from '../../backend/documents/accounts.txt?raw'
+import services from '../../backend/documents/services.json'
 import { normalize, readAge, readMoney, readMonths } from './language'
 
 const documents = { loans, mortgage, accounts }
@@ -28,6 +29,9 @@ const hints = {
 }
 
 function topicFor(q: string): Topic | undefined {
+  if (/\b(property|flat|apartment|house|home buyer|homebuyer|housing finance)\b/.test(q)) return 'mortgage'
+  if (/\b(borrower|borrowing power|personal finance|unsecured credit|pay back money)\b/.test(q)) return 'loans'
+  if (/\b(bank charges|maintenance charges?|current a\/c|banking costs?|checking|acct)\b/.test(q)) return 'accounts'
   if (/\b(mortgage|home loan|housing loan|house loan|home financing|home purchase|property purchase|buy(?:ing)? (?:my |a |an )?(?:first )?(?:house|home|flat|apartment|property))\b/.test(q)) return 'mortgage'
   if (/\b(loan|borrow|borrowing|personal credit|personal financing|lending|lend|financing|borrowing limit)\b/.test(q)) return 'loans'
   if (/\b(account|acct|banking plan|checking|current a\/c|banking fees?)\b/.test(q)) return 'accounts'
@@ -48,7 +52,8 @@ function ageAnswer(q: string, years?: number) {
 function termAnswer(q: string, home: boolean) {
   const rule = home ? mortgageTerm : loanTerm
   const months = readMonths(q)
-  if (!months) return rule.text
+  if (months === undefined) return rule.text
+  if (!months) return 'Please specify a positive repayment period.'
   const maximum = rule.limit * (home ? 12 : 1)
   return (months > maximum ? 'That term exceeds the limit. ' : 'That term is within the limit. ') + rule.text
 }
@@ -104,7 +109,7 @@ function mortgageAnswers(q: string) {
 function accountAnswers(q: string) {
   const answers: string[] = []
   const open = /\b(open|opening|create|creating|set up|setup|start|sign up|register|join|new)\b/.test(q)
-  const recurring = /\b(monthly|months|maintenance|recurring|keep|keeping|running|ongoing|maintain|service)\b/.test(q)
+  const recurring = /\b(monthly|months|years|maintenance|recurring|keep|keeping|running|ongoing|maintain|service)\b/.test(q)
   if (open || (!recurring && /\bfree\b/.test(q))) answers.push(opening.text)
   if (recurring || (!open && /\b(fees?|costs?|charges?|charged|charging|pricing|price|pay|paid|free|how much|expensive)\b/.test(q))) {
     answers.push(fee.text)
@@ -120,22 +125,35 @@ const unsupported = /\b(credit score|salary|penalty|income|insurance|balance|lat
 const rates = /\b(interest|rates?|apr|apy|aer|yield|borrowing costs?|monthly payments?|monthly repayments?|monthly instalments?|monthly installments?)\b/
 const overview = /\b(tell me about|overview|summarize|summary|what (?:do you|can you) (?:tell|offer|know)|details|information about|what are the rules)\b/
 
+const entries = services.map(({ subject, intent, answer }) => ({
+  subject: new RegExp('\\b(' + subject + ')\\b'),
+  intent: new RegExp('\\b(' + intent + ')\\b'),
+  answer,
+}))
+
 function answerPart(q: string, previous?: Topic) {
   const explicit = topicFor(q)
-  const followUp = /^(and|but|what about|how about|what if|can i|how (much|long|old)|is it|what is the|what's the|does it|i am|i'm|\d+|€)\b/.test(q)
-  const topic = explicit ?? (followUp ? previous : undefined)
+  const followUp = /^(and|but|what about|how about|what if|can i|how (much|long|old)|is it|what does it|what is the|what's the|does it|i am|i'm|\d+|€)\b/.test(q)
+  const topic = explicit ?? (followUp || rates.test(q) || asksTerm(q) || readMoney(q) !== undefined || /\b(limit|maximum|minimum|fees?|age)\b/.test(q) ? previous : undefined)
   const source = topic ? topic + '.txt' : null
   const hint = topic ? hints[topic] : 'Try asking about personal loan limits, a mortgage down payment or bank account fees.'
   const unknown = { answer: 'Insufficient information.', source, topic, hint }
   if (/^(hi|hello|hey|help|what can (i ask|you do))[\s!?.]*$/.test(q)) {
-    return { ...unknown, answer: 'I can check a personal loan amount or age, calculate a mortgage deposit, and explain account costs.' }
+    return { ...unknown, answer: 'I can check loan limits, calculate mortgage deposits and account costs, or explain cards, ATM limits, transfers, savings and statements.' }
   }
-  if (rates.test(q)) return { ...unknown, hint: 'The documents don’t list interest rates, so I can’t quote a rate or calculate repayments. ' + hint }
+  const matches = entries.filter(entry => entry.subject.test(q) && entry.intent.test(q))
+  const definition = /\b(apr|apy|aer)\b/.test(q) && matches.some(entry => entry.answer.startsWith('APR means'))
+  if (!definition && (rates.test(q) || /\b(emi|amortization|fixed or variable|monthly payment|how much (?:will|would) i repay)\b/.test(q))) {
+    return { ...unknown, hint: 'The fictional bank publishes no interest rates or APRs. I can’t quote a rate or calculate monthly repayments. ' + hint }
+  }
+  if (matches.length && !/\b(credit card|international|overseas|foreign|car loan|student loan|business)\b/.test(q)) {
+    return { answer: matches.map(entry => entry.answer).join('\n'), source: 'services.json', topic: explicit, hint: '' }
+  }
   if (!topic) return unknown
   if (unsupported.test(q) || /[$£¥]|\b(usd|gbp|dollars?|pounds?|minimum personal loan amount|smallest loan|minimum repayment|shortest|how to apply|how do i apply|how do i open|how can i open|opening hours|branch|bank statement|passport|million)\b/.test(q)) return unknown
   if (/\b(how long|how many days|how much time)\b/.test(q) && /\b(approval|approved|process|processing|applications?|receive|get|wait|decision|opening)\b/.test(q) && !/\b(repay|pay back)\b/.test(q)) return unknown
   if (topic === 'mortgage' && (readAge(q) !== undefined || /\b(age|how old|youngest)\b/.test(q))) return unknown
-  if (topic === 'accounts' && /\b(deposit|age|how old)\b/.test(q)) return unknown
+  if (topic === 'accounts' && (readAge(q) !== undefined || /\b(deposit|age|how old)\b/.test(q))) return unknown
   if (topic === 'loans' && /\b(deposit|fees?|charges?|costs?)\b/.test(q)) return unknown
   const answers = topic === 'loans' ? loanAnswers(q)
     : topic === 'mortgage' ? mortgageAnswers(q) : accountAnswers(q)
@@ -148,22 +166,29 @@ function answerPart(q: string, previous?: Topic) {
 
 export function demoAnswer(question: string, previous?: Topic) {
   const q = normalize(question)
-  const parts = q.split(/\s*(?:[?;]+|\band\b)\s*/).filter(Boolean)
-  // Split independent requests only. Keep age, amount and term details together.
-  if (parts.length === 2 && topicFor(parts[0]) &&
-    (topicFor(parts[1]) || /^(what|how|is|do|can|are)\b/.test(parts[1]))) {
-    const first = answerPart(parts[0], previous)
-    const second = answerPart(parts[1], first.topic)
-    if (first.topic && second.topic && (first.topic !== second.topic || rates.test(q))) {
-      return {
-        answer: [first.answer, second.answer].join('\n'),
-        source: [...new Set([first.source, second.source])].filter(Boolean).join(', '),
-        topic: second.topic,
-        hint: first.hint || second.hint,
-      }
-    }
+  if (/\b(personal loan|loan)\b/.test(q) && /\bmortgage\b/.test(q) && asksTerm(q) && !rates.test(q) && /\b(compare|vs|versus|longer|both)\b/.test(q)) {
+    return { answer: 'Personal loan — ' + loanTerm.text + '\nMortgage — ' + mortgageTerm.text,
+      topic: undefined, source: 'loans.txt, mortgage.txt', hint: '' }
   }
-  return answerPart(q, previous)
+  const parts = q.split(/\s*(?:[?;]+|,\s+(?=(?:the )?(?:interest|apr|rates?|mortgage|account|what|how)\b)|\band\b|\bplus\b)\s*/).filter(Boolean)
+  const groups: string[] = []
+  for (const part of parts) {
+    const last = groups.at(-1)
+    if (last && !rates.test(last) && !rates.test(part) &&
+      ((!topicFor(last) && !entries.some(e => e.subject.test(last)) && !previous) ||
+       (!topicFor(part) && !entries.some(e => e.subject.test(part)) && !/^(what|how|is|do|can|are)\b/.test(part)))) {
+      groups[groups.length - 1] += ' and ' + part
+    } else groups.push(part)
+  }
+  let topic = previous ?? topicFor(q)
+  const replies = (groups.length ? groups : [q]).map(part => {
+    const reply = answerPart(part, topic)
+    topic = reply.topic
+    return reply
+  })
+  const unique = (values: (string | null)[], separator: string) => [...new Set(values.filter(Boolean))].join(separator)
+  return { answer: unique(replies.map(r => r.answer), '\n'), source: unique(replies.map(r => r.source), ', ') || null,
+    hint: unique(replies.map(r => r.hint), '\n'), topic }
 }
 
 export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) {
@@ -175,6 +200,8 @@ export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) 
     ['Mortgage deposit', 'What deposit would I need on a €250,000 house?'],
     ['Account fee', 'Is it free to open an account and what does it cost per month?'],
     ['Unknown rate', 'What is the personal loan interest rate?'],
+    ['Lost card', 'I lost my debit card. How can I freeze it?'],
+    ['Transfers', 'How long does a domestic transfer take?'],
   ]) {
     const button = document.createElement('button')
     button.type = 'button'
@@ -189,7 +216,7 @@ export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) 
   input.after(examples)
   const note = document.createElement('p')
   note.className = 'demo-note'
-  note.textContent = 'This demo matches keywords in three fictional documents in your browser. The full project uses FastAPI and Gemini. '
+  note.textContent = 'This demo answers in your browser using fictional banking rules. It cannot access accounts or perform transactions. '
   const link = document.createElement('a')
   link.href = 'https://github.com/QAFerenc/AI-RAG-Fullstack-Testing'
   link.textContent = 'View code and tests on GitHub'

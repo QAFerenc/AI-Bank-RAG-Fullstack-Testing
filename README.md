@@ -4,7 +4,11 @@
 
 Select **Mortgage deposit** to calculate the deposit on a sample property, then ask “What about 15%?” to compare it with the minimum. Clear resets the last topic. Try **Unknown rate** to see how missing information is handled.
 
-The GitHub Pages demo uses browser-side rules over seven fictional facts. It recognizes common phrases, compares numbers with limits and calculates example costs. Unusual wording and complex questions can still be misinterpreted. Questions stay in your browser. The full application below uses FastAPI and Gemini.
+The static demo uses browser-side rules over three product documents and a [shared service catalog](backend/documents/services.json). Questions stay in your browser. All products, limits and app instructions are fictional. The assistant cannot access accounts or execute transactions.
+
+Try asking “Can I borrow twenty five thousand euros for sixty months?”, “What will two years of account fees cost?”, “How do I freeze my debit card?” or “How long does a domestic transfer take?” The demo can compare loan and mortgage terms, interpret written numbers and combine several questions. It remembers the previous product, but does not store individual amounts. Unusual wording and complex numbers may be misinterpreted.
+
+**Unknown rate** demonstrates a missing fact. No document supplies a borrowing rate, so the assistant explains the gap instead of using the mortgage deposit percentage as interest. Try “What does APR stand for?” for a definition.
 
 Run `npm run test:demo` in `frontend` for the [demo-specific Playwright checks](frontend/tests/demo.spec.ts). Set `DEMO_URL` to the public URL with its trailing slash to run against the deployed version.
 
@@ -17,7 +21,9 @@ A small QA automation portfolio project. Ask about fictional personal loans, mor
 ```mermaid
 flowchart LR
     UI[HTML, CSS, TypeScript] -->|Fetch via Vite| API[FastAPI]
-    API --> R[Keyword retrieval]
+    API --> S[Split question and check service catalog]
+    S -->|Service match or missing rate| A
+    S -->|Product question| R[Keyword retrieval]
     R --> D[(Three text files)]
     R -->|No match| N[Insufficient information, null source]
     R -->|One document| P[Answer provider]
@@ -28,7 +34,7 @@ flowchart LR
     T --> A
 ```
 
-1. FastAPI trims questions and accepts 1–1,000 characters.
+1. FastAPI trims questions and accepts 1–1,000 characters. It handles up to five question parts per request. Shared service matches and unavailable rates are handled locally. The remaining questions use Gemini for document extraction. Browser-only calculations and conversational memory do not require Gemini.
 2. Python case-folds and tokenizes the question. Each distinct matching keyword scores one point. Ties follow dictionary order, starting with mortgages, then loans, then accounts. Zero matches skip Gemini.
 3. Gemini receives the question and one document. The prompt asks for a single verbatim sentence. The backend accepts only an exact line from that file. Other text becomes `Insufficient information.` A matched file remains visible even if it lacks the requested fact.
 4. The UI shows the result as plain text. Clear cancels pending requests.
@@ -106,7 +112,7 @@ With both environment variables configured, run `python -m pytest -q -m live` fr
 
 ## Limitations and future work
 
-The small vocabulary misses paraphrases and cannot combine documents. Exact matching rejects valid rewordings and cannot tell whether a genuine sentence answers the question. The text files assume one fact per line. This demo uses fictional information only. Avoid submitting personal details.
+The vocabulary misses some paraphrases. The API can combine independent answers but retrieves only one product document per question part. Exact matching rejects valid rewordings and cannot tell whether a genuine sentence answers the question. The text files assume one fact per line. This demo uses fictional information only. Avoid submitting personal details.
 
 Future work could measure retrieval accuracy on paraphrases, expand the live evaluation set and run the offline suite in CI. See [the development checklist](CHECKLIST.md) for task-level results.
 
@@ -114,7 +120,8 @@ Future work could measure retrieval accuracy on paraphrases, expand the live eva
 
 | Check | Result on Windows |
 | --- | --- |
-| Python unit and API suite | 27 passed, 4 live cases deselected |
+| Python unit and API suite | 38 passed, 4 live cases deselected |
+| Static demo Chromium | 72 passed including retries |
 | TypeScript and Vite production build | Passed |
 | Desktop Chromium | 9 passed |
 | Mobile Chromium emulation | 9 passed |

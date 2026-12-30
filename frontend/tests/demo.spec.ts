@@ -21,7 +21,7 @@ for (const [question, answer, source] of [
   ['Is the home loan interest rate 20%?', missing, 'mortgage.txt'],
   ['What APY does the account pay?', missing, 'accounts.txt'],
   ['What is the mortgage rate for a 20% deposit?', missing, 'mortgage.txt'],
-  ['What is the yearly account fee?', missing, 'accounts.txt'],
+  ['What is the yearly account fee?', monthlyFee + ' At that rate, 12 months would cost EUR 60.', 'accounts.txt'],
   ['What is the minimum age for a car loan?', missing, 'loans.txt'],
   ['I am 44 yo, can I take a loan ?', adult, 'loans.txt'],
   ['44 yo, can I take a loan ?', adult, 'loans.txt'],
@@ -45,6 +45,22 @@ for (const [question, answer, source] of [
 }
 
 const scenarios: [string, string[]][] = [
+  ['Can I borrow twenty five thousand and one hundred euros for sixty months?', ['EUR 25,100', 'exceeds the limit by EUR 100', 'term is within']],
+  ['What deposit do I need for a two hundred and fifty thousand euro house?', ['EUR 50,000']],
+  ['Can I borrow one hundred and sixty euros?', ['EUR 160 is within']],
+  ['What does my account cost for two years?', ['EUR 120']],
+  ['What are the loan limit, interest rate and mortgage deposit?', ['EUR 25,000', missing, '20%']],
+  ['Compare personal loan and mortgage terms', ['60 months', '30 years']],
+  ['How do I freeze my lost debit card?', ['Freeze card']],
+  ['What is the daily ATM withdrawal limit?', ['EUR 500']],
+  ['How long does a transfer take?', ['1 business day']],
+  ['How do I reset my password?', ['Forgot password']],
+  ['What does APR stand for?', ['annual percentage rate']],
+  ['Can I open a savings account?', ['EUR 100']],
+  ['Can I open an account at sixty?', [missing]],
+  ['How do I get my bank statements?', ['PDFs']],
+  ['What is my IBAN?', ['Account details']],
+  ['How much can I borrow? Mortgage deposit? Monthly account fee?', ['25,000', '20%', 'EUR 5']],
   ['I’m 44. Can I borrow €20,000 for 4 years?', ['At 44', 'EUR 20,000 is within', 'term is within']],
   ['How long does it take to get a loan approved?', [missing]],
   ['How long can I take to repay a personal loan?', ['60 months']],
@@ -81,6 +97,18 @@ for (const [question, parts] of scenarios) {
     for (const part of parts) await expect(page.getByTestId('answer')).toContainText(part)
   })
 }
+
+test('Unknown rate explains the gap and preserves the loan topic', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Unknown rate' }).click()
+  await expect(page.getByTestId('answer')).toHaveText(missing)
+  await expect(page.locator('.hint')).toContainText('no interest rates')
+  await expect(page.getByTestId('source')).toHaveText('Source: loans.txt')
+  await page.getByTestId('question').fill('What about sixty months?')
+  await page.getByTestId('ask-button').click()
+  await expect(page.getByTestId('answer')).toContainText('term is within')
+  await expect(page.locator('.hint')).toBeHidden()
+})
 
 test('remembers the last topic until Clear', async ({ page }) => {
   await page.goto('./')
