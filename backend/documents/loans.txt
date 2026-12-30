@@ -1,0 +1,3 @@
+The minimum age for a personal loan is 18 years.
+The maximum personal loan amount is EUR 25,000.
+The maximum repayment period is 60 months.

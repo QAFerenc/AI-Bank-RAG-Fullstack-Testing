@@ -1,0 +1,113 @@
+# AI Banking Assistant
+
+A small QA automation portfolio project. Ask about fictional personal loans, mortgages or bank accounts and see the document behind the answer. The tests isolate retrieval, provider behavior, HTTP contracts and the browser. A separate smoke test checks that these parts work together without calling a live model.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[HTML, CSS, TypeScript] -->|Fetch via Vite| API[FastAPI]
+    API --> R[Keyword retrieval]
+    R --> D[(Three text files)]
+    R -->|No match| N[Insufficient information, null source]
+    R -->|One document| P[Answer provider]
+    P -->|Normal app| G[Google GenAI SDK]
+    G --> V[Check against document sentences]
+    P -->|Smoke server only| T[Deterministic selection]
+    V --> A[Answer and filename]
+    T --> A
+```
+
+1. FastAPI trims questions and accepts 1–1,000 characters.
+2. Python case-folds and tokenizes the question. Each distinct matching keyword scores one point. Ties follow dictionary order, starting with mortgages, then loans, then accounts. Zero matches skip Gemini.
+3. Gemini receives the question and one document. The prompt asks for a single verbatim sentence. The backend accepts only an exact line from that file. Other text becomes `Insufficient information.` A matched file remains visible even if it lacks the requested fact.
+4. The UI shows the result as plain text. Clear cancels pending requests.
+
+## Setup
+
+Use Python 3.12 and a recent Node.js with npm. The verified environment used Python 3.12.16 and Node.js 26.13.1. Use a terminal or cloud workspace. If already in the repository root, skip the clone and directory change. No editor or paid infrastructure is required. Initial dependency and browser downloads need network access.
+
+```sh
+git clone https://github.com/QAFerenc/AI-RAG-Fullstack-Testing.git
+cd AI-RAG-Fullstack-Testing
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+cd frontend
+npm ci
+npx playwright install --only-shell chromium
+cd ..
+```
+
+On Windows PowerShell, replace the virtual environment creation and activation commands with `py -3.12 -m venv .venv` and `.\.venv\Scripts\Activate.ps1`. On a minimal Linux runner with package installation privileges, use `npx playwright install --with-deps --only-shell chromium` to include system libraries.
+
+## Run locally
+
+For live answers, set both variables in the backend shell or the cloud workspace secret manager. Use a valid model ID from the [Gemini model catalog](https://ai.google.dev/gemini-api/docs/models). The blank [.env.example](.env.example) lists the names. The app reads the process environment and does not automatically load a file. Keep credentials out of Git and frontend variables.
+
+```bash
+read -rsp 'Gemini API key: ' GEMINI_API_KEY
+export GEMINI_API_KEY
+read -rp 'Gemini model ID: ' GEMINI_MODEL
+export GEMINI_MODEL
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+In PowerShell, use `$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Gemini API key' -AsSecureString)).Password` and `$env:GEMINI_MODEL = Read-Host 'Gemini model ID'` before the same Python command.
+
+In a second terminal from the root, run
+
+```sh
+cd frontend
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open [the assistant](http://127.0.0.1:5173) or forward port 5173 in a cloud workspace. Vite proxies `/ask` to the backend. The backend also permits CORS from localhost and 127.0.0.1 on port 5173.
+
+For a key-free walkthrough, use `python -m uvicorn backend.tests.smoke:app --port 8000` instead of the normal backend. Ask **What is the minimum mortgage deposit?** The smoke provider selects the deposit sentence from the retrieved file. It supports just that question.
+
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /health` | 200 with `{"status":"ok"}`. Checks the service without contacting Gemini. |
+| `POST /ask` | Send `{"question":"What is the minimum mortgage deposit?"}`. A grounded response is `{"answer":"The minimum mortgage deposit is 20%.","source":"mortgage.txt"}`. |
+| No matching document | 200 with `{"answer":"Insufficient information.","source":null}` |
+| Invalid question | 422 with validation details |
+| Missing configuration, provider failure or empty output | 502 with a generic error |
+
+## Test strategy
+
+Run the offline checks from the root with the Python environment active. Playwright starts and stops its own Vite and FastAPI servers on ports 5174 and 8001. Keep both ports free.
+
+```sh
+python -m pytest -q
+cd frontend
+npm run build
+npm test
+npm run report
+```
+
+- Pytest exercises file retrieval and uses `unittest.mock` for Gemini. FastAPI TestClient with HTTPX verifies validation, JSON, CORS, error mapping and provider calls.
+- Playwright runs eight UI cases and one integration case per viewport. Network interception supplies controlled responses and a delayed failure. The smoke case goes through Vite, FastAPI and the actual mortgage document. Only the provider is deterministic.
+- The HTML report is written to `frontend/playwright-report/index.html`. Failed runs retain traces. The mobile project uses Chromium emulation.
+
+### Optional live evaluation
+
+With both environment variables configured, run `python -m pytest -q -m live` from the root. This overrides the default marker filter. These calls send fictional questions and document text to Google and can consume API quota. Three checks expect exact facts and filenames. A fourth asks about a made-up interest rate and expects abstention. Mocked tests cannot assess real Gemini answer quality.
+
+## Limitations and future work
+
+The small vocabulary misses paraphrases and cannot combine documents. Exact matching rejects valid rewordings and cannot tell whether a genuine sentence answers the question. The text files assume one fact per line. This demo uses fictional information only. Avoid submitting personal details.
+
+Future work could measure retrieval accuracy on paraphrases, expand the live evaluation set and run the offline suite in CI. See [the development checklist](CHECKLIST.md) for task-level results.
+
+## Verified results
+
+| Check | Result on Windows |
+| --- | --- |
+| Python unit and API suite | 27 passed, 4 live cases deselected |
+| TypeScript and Vite production build | Passed |
+| Desktop Chromium | 9 passed |
+| Mobile Chromium emulation | 9 passed |
+| Live Gemini | Not run. No API key was configured. |
+
+Starlette emitted one deprecation warning about TestClient using HTTPX. This project retains the requested HTTPX stack. Recheck compatibility before upgrading Starlette.

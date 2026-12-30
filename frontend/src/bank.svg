@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 220">
+<defs>
+ <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 4 0" stroke="#092f2b" stroke-width=".8"/></pattern>
+ <g id="col" stroke="#123f37" stroke-width="2">
+ <path fill="#90be9e" d="M0 0h26v6h-3v5h-2l2 58h3v7H0v-7h3l2-58H3V6H0Z"/>
+ <path fill="#e1e9be" stroke="none" d="M5 11h7v57H3ZM1 1h16v4H1zM1 70h16v5H1z"/>
+ <path d="M3 6h20M4 11h17M3 69h20M9 15 8 66m7-51v51" stroke-width="1"/>
+ </g>
+ <g id="tree"><path d="M0 0Q-26-10 0-84Q26-10 0 0" fill="#6ba68c"/><path d="M0 7v-65m0 43 7-12m-7-6-5-8" stroke="#13473d" fill="none"/></g>
+</defs>
+<circle fill="#f2ca78" cx="285" cy="95" r="74"/>
+<path stroke="#b3d9b7" fill="none" d="M102 57h50m-40-5h22m215 19h76m-43-6h36M74 98h46M182 28q5-2 10 5 3-7 10-7m-46 14q5-1 8 4 4-6 10-5"/>
+<path fill="#3c7963" d="M0 220Q107 102 187 140T430 96v124"/>
+<path fill="#82b599" d="M40 220Q140 140 218 162T430 119v101"/>
+<path fill="url(#lines)" d="M40 220Q140 140 218 162T430 119v101"/>
+<use href="#tree" x="125" y="198"/><use href="#tree" x="368" y="190"/><use href="#tree" transform="translate(389 189) scale(.8)"/>
+<g stroke="#123f37" stroke-width="2" fill="#c7dbad" stroke-linejoin="round">
+<path fill="#548773" d="M156 99h182v94H156z"/>
+<path fill="url(#lines)" d="M156 99h182v94H156z"/>
+<path fill="#f2edc9" d="M141 94 247 39l106 55v7H141z"/>
+<path fill="#85b597" d="m161 90 86-44 86 44z"/>
+<path fill="#34705c" d="M185 85 247 54l62 31z"/>
+<circle cx="247" cy="73" r="10" fill="#f2ca78"/>
+<path d="M148 101h198v7H148z"/>
+<use href="#col" x="157" y="108"/><use href="#col" x="196" y="108"/><use href="#col" x="234" y="108"/><use href="#col" x="272" y="108"/><use href="#col" x="311" y="108"/>
+<path d="M151 184h192v8H151zm-7 8h206v8H144zm-7 8h220v8H137zm-7 8h234v12H130z"/>
+</g>
+<path fill="#21584a" d="M0 220q87-56 158 0m272-59q-68 3-120 59h120"/>
+<path fill="#103f36" d="M0 220q81-39 202 0m228-37q-61 7-84 37h84"/>
+</svg>
