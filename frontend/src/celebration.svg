@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" preserveAspectRatio="xMidYMax meet">
+<style>
+.celebration .dance {animation: sway 1.6s ease-in-out infinite;transform-origin:0 127px}
+.celebration .kick {animation: step 1.6s ease-in-out infinite;transform-origin:0 126px}
+.celebration .wave {animation: wave .8s ease-in-out infinite alternate;transform-origin:17px 83px}
+.celebration .partner * {animation-delay:-.8s}
+.celebration .wag {animation: wag .28s ease-in-out infinite alternate;transform-origin:-20px -20px}
+.celebration .pup {animation: nod .8s ease-in-out infinite alternate;transform-origin:0 -28px}
+.celebration .spark {animation: glint 1.6s ease-in-out infinite alternate}
+@keyframes sway {0%,100%{transform:rotate(-8deg)}25%,75%{transform:translateY(4px)}50%{transform:rotate(8deg)}}
+@keyframes step {0%,55%,100%{transform:rotate(0)}75%{transform:rotate(-27deg) translateY(-4px)}}
+@keyframes wave {from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes wag {from{transform:rotate(-24deg)}to{transform:rotate(25deg)}}
+@keyframes nod {from{transform:rotate(-6deg)}to{transform:rotate(8deg) translateY(-3px)}}
+@keyframes glint {from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(-5px)}}
+</style>
+<defs>
+  <linearGradient id="silk" x2="1" y2=".3"><stop stop-color="#f17546"/><stop offset=".55" stop-color="#ffac59"/><stop offset="1" stop-color="#e76039"/></linearGradient>
+  <path id="shine" d="M0 -10Q1 -1 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -1 0 -10" fill="#ffe59a"/>
+  <g id="coin">
+    <circle r="10" fill="#e99f35"/><circle cy="-2" r="9" fill="#ffdb6f" stroke="#ffeeb2" stroke-width="1.5"/>
+    <path d="M1 -8V4M4 -5C-3 -9 -6 -2 0 -2S3 5 -4 1" stroke="#c27f22" fill="none" stroke-width="1.6"/>
+  </g>
+  <g id="smile" fill="none" stroke="#39212a" stroke-width="2.3" stroke-linecap="round">
+    <path d="M-11 0q3 -5 6 0M5 0q3 -5 6 0"/>
+    <path d="M-6 6Q0 18 7 5Q0 8 -6 6" fill="white" stroke-width="1.2"/>
+  </g>
+  <g id="bill" transform="rotate(-8)">
+    <path d="M-26 -10Q-13 -6 0 -10T26 -10V10Q13 6 0 10T-26 10Z" fill="#9be8ad" stroke="#125740" stroke-width="1.6"/>
+    <path d="M-22 -6Q-11 -3 0 -6T22 -6V6Q11 3 0 6T-22 6Z" fill="none" stroke="#309765"/>
+    <circle r="7" fill="#23865a"/><path d="M0 -5V5M3 -3C-3 -6 -4 0 0 0S3 6 -3 3" fill="none" stroke="#e2ffbc" stroke-width="1.4"/>
+    <circle cx="-16" cy="1" r="2" fill="#309765"/><circle cx="16" cy="-1" r="2" fill="#309765"/>
+  </g>
+  <g id="dog">
+    <path class="wag" d="M-18 -20Q-43 -17 -42 -43Q-31 -28 -18 -33" fill="currentColor"/>
+    <path d="M-24 -2L-25 -22Q-27 -39 -9 -39H9Q24 -35 20 -17L18 -2Z" fill="currentColor"/>
+    <path d="M-10 -29Q0 -35 11 -28L8 -3H-7Z" fill="#fff3d3"/>
+    <path d="M-18 -3h6M0 -3h5M14 -3h5" stroke="#fff4d9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-13 -28H16" stroke="#db5141" stroke-width="6"/><circle cy="-24" r="4" fill="#ffdb71"/>
+    <g class="pup">
+      <path d="M-19 -50Q-12 -69 8 -64Q23 -63 23 -43Q22 -28 0 -28T-19 -50" fill="currentColor"/>
+      <path d="M-17 -59Q-32 -61 -30 -36Q-25 -25 -15 -45ZM16 -60Q32 -59 31 -38Q27 -25 17 -44Z" fill="var(--ear)"/>
+      <path d="M-5 -62Q0 -66 5 -62L5 -47Q23 -37 6 -30H-6Q-21 -37 -5 -47Z" fill="#fff2d6"/>
+      <g fill="#24202a"><circle cx="-10" cy="-49" r="3"/><circle cx="10" cy="-49" r="3"/><path d="M-5 -43Q0 -46 5 -43Q4 -36 0 -37Q-4 -37 -5 -43"/></g>
+      <use href="#bill" y="-30"/>
+      <path d="M-7 -36Q-3 -32 0 -37Q3 -32 7 -36" stroke="#39212a" stroke-width="1.6" fill="none"/>
+    </g>
+  </g>
+</defs>
+<ellipse cx="208" cy="207" rx="197" ry="15" fill="#092f2b" opacity=".6"/>
+<path d="M40 190A170 170 0 0 1 380 190" fill="#6cc9a5" opacity=".13"/>
+<g class="spark">
+  <use href="#shine" x="48" y="98"/><use href="#shine" x="217" y="48"/><use href="#shine" x="364" y="116"/>
+  <use href="#coin" x="58" y="53"/><use href="#coin" x="203" y="151"/><use href="#coin" x="351" y="65"/>
+  <path d="M90 105l7 7M180 31l4 -8M320 99l5 -9M230 119l-5 8" stroke="#ffa466" stroke-width="5"/>
+</g>
+<g class="spark" style="animation-delay:-1.6s">
+  <use href="#shine" x="88" y="29"/><use href="#shine" x="315" y="37"/><use href="#shine" x="181" y="119"/>
+  <path d="M31 130l-6 6M383 88l5 8M249 36l-4 -8M194 185l-7 5" stroke="#86dfba" stroke-width="5"/>
+</g>
+<!-- Evening suit and gold watch -->
+<g transform="translate(137 0)">
+  <g stroke-linecap="round" fill="none">
+    <path d="M-9 124L-20 162L-14 195" stroke="#152439" stroke-width="17"/>
+    <path d="M-15 196l-12 5h16" stroke="#101c2a" stroke-width="9"/>
+    <g class="kick">
+      <path d="M9 123L23 157L34 192" stroke="#243754" stroke-width="17"/>
+      <path d="M34 195l14 3H32" stroke="#101c2a" stroke-width="9"/>
+    </g>
+  </g>
+  <g class="dance">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-16 84L-45 99L-60 70" stroke="#253954" stroke-width="15"/>
+      <path d="M-60 70l-3 -7" stroke="#fff1d2" stroke-width="12"/>
+      <path d="M-64 61l-1 -7m0 7l5 -5" stroke="#ffbb86" stroke-width="9"/>
+      <g class="wave">
+        <path d="M16 84L40 95L53 64" stroke="#253954" stroke-width="15"/>
+        <path d="M53 65l3 -10" stroke="#ffbb86" stroke-width="12"/>
+        <path d="M56 54l2 -9" stroke="#ffbb86" stroke-width="5"/>
+        <path d="M47 64l12 4" stroke="#ffda66" stroke-width="6"/>
+      </g>
+    </g>
+    <path d="M-26 137L-22 80Q0 64 22 80L28 137L5 134L0 125L-4 136Z" fill="#293d59"/>
+    <path d="M-14 74L0 115L14 74" fill="#fff6da"/>
+    <path d="M-15 75L-21 92L-13 91L0 116L-8 74M15 75L21 92L13 91L0 116L8 74" fill="#121e32"/>
+    <path d="M-9 76L9 84V75L-9 84Z" fill="#ffcf50"/>
+    <path d="M10 100l6 -6 5 5" fill="#ffbf52"/>
+    <circle cy="118" r="2" fill="#ffdb68"/>
+    <g transform="translate(0 53) rotate(9)">
+      <rect x="-18" y="-19" width="36" height="40" rx="16" fill="#ffba84"/>
+      <path d="M-17 1Q-32 -27 -7 -25Q12 -23 20 -31Q28 -10 8 -10H-9Z" fill="#1c2335"/>
+      <use href="#smile"/>
+    </g>
+  </g>
+</g>
+<!-- Satin dress, pearls and earrings -->
+<g transform="translate(273 0)" class="partner">
+  <g fill="none" stroke-linecap="round">
+    <path d="M-8 134L-17 164L-20 194" stroke="#ad5941" stroke-width="12"/>
+    <path d="M-20 196l-11 5h14" stroke="#ffd476" stroke-width="7"/>
+    <g class="kick">
+      <path d="M7 138L21 162L32 190" stroke="#cc7851" stroke-width="12"/>
+      <path d="M32 193l12 4H31" stroke="#ffd476" stroke-width="7"/>
+    </g>
+  </g>
+  <g class="dance">
+    <g fill="#251c30"><circle cy="57" r="26"/><circle cx="-16" cy="44" r="14"/><circle cx="15" cy="39" r="16"/><circle cx="-1" cy="32" r="15"/></g>
+    <g fill="none" stroke="#cb7951" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-12 83L-37 74L-47 46"/>
+      <path d="M-47 46l-5 -10" stroke-width="5"/>
+      <path d="M-50 56l10 -4" stroke="#ffdc70" stroke-width="5"/>
+      <g class="wave">
+        <path d="M14 85L38 110L62 92"/>
+        <path d="M62 92l8 -3" stroke-width="5"/>
+        <path d="M51 94l7 9" stroke="#ffdc70" stroke-width="5"/>
+      </g>
+    </g>
+    <path d="M-15 80Q0 71 15 80L10 106L-11 106Z" fill="#cb7951"/>
+    <path d="M-17 83L0 95L15 79L12 109Q18 129 47 143Q5 168 -45 146Q-20 129 -12 108Z" fill="url(#silk)"/>
+    <path d="M-12 109H12" stroke="#ffdf73" stroke-width="6"/>
+    <path d="M-10 115L-22 149L-9 152M8 116L13 152L25 149" fill="#cf5038" opacity=".6"/>
+    <path d="M-11 79Q0 95 11 79" fill="none" stroke="#fff5c9" stroke-width="4" stroke-dasharray="3 1"/>
+    <g transform="translate(0 56) rotate(-8)">
+      <circle r="18" fill="#d9875c"/>
+      <path d="M-18 -3Q-7 -4 0 -15Q7 -4 18 -6Q13 -21 -3 -20T-18 -3" fill="#251c30"/>
+      <use href="#smile"/>
+      <path d="M-19 4v9M19 4v9" stroke="#ffe28a" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+</g>
+<use href="#dog" transform="translate(61 211)" color="#f0ad54" style="--ear:#af592d"/>
+<use href="#dog" transform="translate(353 211) scale(-1 1)" color="#f9e4b7" style="--ear:#623829"/>
+</svg>

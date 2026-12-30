@@ -1,5 +1,19 @@
 /// <reference types="vite/client" />
 import { demoAnswer, showExamples, type Topic } from './demo'
+import celebration from './celebration.svg?raw'
+
+const scene = document.querySelector<HTMLElement>('.celebration')!
+scene.innerHTML = celebration
+const motion = document.querySelector<HTMLButtonElement>('.motion')!
+function setMotion(paused: boolean) {
+  scene.classList.toggle('paused', paused)
+  motion.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation')
+  motion.textContent = paused ? '▶' : 'Ⅱ'
+}
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+setMotion(reducedMotion.matches)
+reducedMotion.addEventListener('change', event => setMotion(event.matches))
+motion.onclick = () => setMotion(!scene.classList.contains('paused'))
 
 const form = document.querySelector('form')!
 const question = document.querySelector('textarea')!

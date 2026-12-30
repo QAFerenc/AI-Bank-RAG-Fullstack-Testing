@@ -47,13 +47,19 @@ main {
   box-shadow: 0 12px 36px #2148370a;
 }
 .hero {
-  background: #103f36 url('./bank.svg') right bottom / auto 100% no-repeat;
+  background: linear-gradient(110deg, #103f36 48%, #176652);
+  position: relative;
   color: #fffcef;
   padding: 57px 44px;
 }
 h1 { margin: 0; font: 48px/1.16 Georgia, serif; letter-spacing: -1.6px }
 p { margin: 0 }
-.hero p { margin-top: 12px; color: #d3e6db; max-width: 55% }
+.hero p { margin-top: 12px; color: #d3e6db; max-width: 50% }
+.celebration { position: absolute; right: 2%; bottom: 0; width: 46%; height: 100%; pointer-events: none }
+.celebration svg { width: 100%; height: 100%; display: block }
+.celebration.paused * { animation-play-state: paused !important }
+.motion { position: absolute; right: 9px; top: 9px; width: 30px; height: 30px; justify-content: center; border-radius: 50%; color: #fff; background: #103f36b0; border: 1px solid #ffffff50 }
+.motion:hover { background: #103f36 }
 form { padding: 32px 44px 26px }
 label, h2 { font-size: 18px; font-weight: 600 }
 button {
@@ -114,7 +120,7 @@ h2 svg { width: 22px; color: #147355 }
 footer { justify-content: center; padding: 24px 0; gap: 7px }
 footer svg { width: 17px }
 @media (max-width: 890px) {
-  .hero { background-size: 40% auto; padding: 40px 28px }
+  .hero { padding: 40px 28px }
   h1 { font-size: 4.8vw }
 }
 @media (max-width: 620px) {
@@ -123,7 +129,9 @@ footer svg { width: 17px }
   .brand { font-size: 20px; gap: 4px }
   .brand svg { width: 25px }
   .badge { padding: 5px 8px; font-size: 11px; gap: 5px }
-  .hero { padding: 25px 19px 106px; background-size: 210px auto }
+  .hero { padding: 25px 19px 158px }
+  .celebration { width: 100%; height: 158px; right: 0 }
+  .motion { top: auto; bottom: 118px }
   .hero p { font-size: 14px; max-width: 100%; margin-top: 8px }
   h1 { font-size: min(8vw, 36px); letter-spacing: -1px }
   form { padding: 20px 18px }

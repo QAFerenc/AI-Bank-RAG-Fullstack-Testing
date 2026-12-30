@@ -6,6 +6,16 @@ const deposit = 'The minimum mortgage deposit is 20%.'
 const monthlyFee = 'The monthly account fee is EUR 5.'
 const missing = 'Insufficient information.'
 const generalAge = rule + ' The documents do not specify a minimum age for other banking products.'
+test('celebration respects reduced motion and can be paused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  const dancer = page.locator('.dance').first()
+  await expect(dancer).toHaveCSS('animation-play-state', 'paused')
+  await page.getByRole('button', { name: 'Play animation' }).click()
+  await expect(dancer).toHaveCSS('animation-play-state', 'running')
+  await page.getByRole('button', { name: 'Pause animation' }).click()
+  await expect(dancer).toHaveCSS('animation-play-state', 'paused')
+})
 test('shows an answered example on load without setting the last topic', async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('#example-question')).toHaveText('What is the minimum age?')
