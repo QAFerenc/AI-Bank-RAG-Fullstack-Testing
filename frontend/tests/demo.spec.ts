@@ -8,6 +8,32 @@ const adult = 'Yes, you can apply for a personal loan. At 44, you meet the minim
 const deposit = 'The minimum mortgage deposit is 20%.'
 const monthlyFee = 'The monthly account fee is EUR 5.'
 const missing = 'Insufficient information.'
+const semanticCases: string[][] = JSON.parse(readFileSync(new URL('../../backend/tests/semantic_cases.json', import.meta.url), 'utf8'))
+test('semantic search finds paraphrases and preserves source links', async ({ page }) => {
+  await page.goto('./')
+  for (const [question, file, phrase] of semanticCases) {
+    await page.getByTestId('clear-button').click()
+    await page.getByTestId('question').fill(question)
+    await page.getByTestId('ask-button').click()
+    await expect(page.getByTestId('answer'), question).toContainText(phrase, { timeout: 20000 })
+    await expect(page.locator('.hint')).toContainText('Matched by meaning')
+    await expect(page.getByTestId('source').getByRole('link')).toHaveText(file)
+  }
+  await page.getByTestId('clear-button').click()
+  await page.getByTestId('question').fill('Who won the football match?')
+  await page.getByTestId('ask-button').click()
+  await expect(page.getByTestId('answer')).toHaveText(missing)
+  await expect(page.getByTestId('source')).toBeHidden()
+})
+
+test('semantic example loads locally and clears without a stale result', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Shared finances' }).click()
+  await expect(page.getByTestId('answer')).toContainText('two holders', { timeout: 20000 })
+  await page.getByTestId('clear-button').click()
+  await expect(page.locator('.hint')).toBeHidden()
+  await expect(page.getByTestId('source')).toBeHidden()
+})
 test('links only the documents used by the current answer', async ({ page }) => {
   await page.goto('./')
   const links = page.getByTestId('source').getByRole('link')

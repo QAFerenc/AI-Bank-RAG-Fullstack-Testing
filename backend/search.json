@@ -1,0 +1,35 @@
+{
+  "stop": "a an the is am are be i we he she it they you me my our your his her this that there and or do does did have has had could would should can may please for from to of in at with by on if what which where when why how much get need want about tell eur euros",
+  "sources": {
+    "loans.txt": "personal loan",
+    "mortgage.txt": "mortgage",
+    "accounts.txt": "bank account",
+    "services.json": ""
+  },
+  "threshold": 0.60,
+  "margin": 0.045,
+  "unsupported": "\\b(driving|driver|car loan|auto loan|student loan|business loan|credit card|opening hours|bitcoin|crypto|exchange rate|insurance quote)\\b",
+  "aliases": {
+    "The minimum age for": "youngest borrower minimum age",
+    "The maximum personal loan": "borrowing limit largest amount of money borrow",
+    "The maximum repayment": "personal loan longest repayment term duration",
+    "The maximum repayment period": "loans repayment",
+    "The minimum mortgage deposit": "buying a house upfront down payment savings required",
+    "The maximum mortgage repayment": "longest mortgage term home loan duration",
+    "The monthly account fee": "regular cost maintaining a checking account monthly charges",
+    "A joint standard": "share a bank account with spouse partner",
+    "Personal loans are unsecured": "pledge assets as security for borrowing money",
+    "Regular pension": "retirement benefits accepted as earnings",
+    "The minimum verified": "required take home pay monthly salary loan",
+    "The daily ATM": "maximum cash from cash machine each day",
+    "In the demo app": "misplaced wallet bank card theft block it",
+    "Choose Forgot password": "forgot login credentials reset password",
+    "Download monthly": "download transaction history bank statement",
+    "Personal loans can be repaid": "settle outstanding loan ahead of schedule",
+    "Personal loans can be repaid early": "pay off borrowing sooner before due",
+    "Mortgage applications require": "paperwork needed to finance property",
+    "A property appraisal": "house valuation inspection required",
+    "Mortgage preapproval": "mortgage offer expiry validity",
+    "Personal loan decisions": "waiting time loan application decision"
+  }
+}

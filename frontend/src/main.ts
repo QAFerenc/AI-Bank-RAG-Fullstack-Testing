@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { demoAnswer, showExamples, type Topic } from './demo'
+import { askDemo, demoAnswer, showExamples, type Topic } from './demo'
 import celebration from './celebration.svg?raw'
 
 const scene = document.querySelector<HTMLElement>('.celebration')!
@@ -102,8 +102,9 @@ form.addEventListener('submit', async event => {
   const timer = setTimeout(() => controller.abort(), 30000)
   try {
     const text = question.value.trim()
-    const data = demo ? demoAnswer(text, previous) : await askBackend(text, controller.signal)
+    const data = demo ? await askDemo(text, previous) : await askBackend(text, controller.signal)
     if (pending !== controller) return
+    controller.signal.throwIfAborted()
     if (demo) {
       previous = data.topic
       hint.textContent = data.hint

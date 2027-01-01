@@ -1,0 +1,10 @@
+[
+  ["My partner and I would like to bank together", "accounts.txt", "two holders"],
+  ["Will you assess the value of my house?", "mortgage.txt", "property appraisal"],
+  ["Do I have to pledge assets to borrow?", "loans.txt", "unsecured"],
+  ["Could I settle my debt ahead of schedule?", "services.json", "repaid early"],
+  ["Is retirement pay accepted?", "loans.txt", "pension income"],
+  ["I misplaced my wallet", "services.json", "Freeze card"],
+  ["Is there a cap on cash from a machine?", "services.json", "daily ATM"],
+  ["How do I obtain a record of past transactions?", "services.json", "monthly statements"]
+]

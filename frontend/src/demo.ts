@@ -2,10 +2,11 @@ import loans from '../../backend/documents/loans.txt?raw'
 import mortgage from '../../backend/documents/mortgage.txt?raw'
 import accounts from '../../backend/documents/accounts.txt?raw'
 import services from '../../backend/documents/services.json'
+import config from '../../backend/search.json'
 import topics from '../../backend/documents/topics.json'
 import { normalize, readAge, readMoney, readMonths } from './language'
 
-const documents = { loans, mortgage, accounts }
+export const documents = { loans, mortgage, accounts }
 export type Topic = keyof typeof documents
 
 // Read both the display sentences and numeric limits from the same source.
@@ -258,8 +259,32 @@ export function demoAnswer(question: string, previous?: Topic) {
     hint: unique(replies.map(r => r.hint), '\n'), topic }
 }
 
+// Preserve precise comparisons, explicit policies, follow-ups and missing-rate checks.
+// For open-ended questions, use the actual closest passage instead of a generic overview.
+export async function askDemo(question: string, previous?: Topic) {
+  const result = demoAnswer(question, previous)
+  const q = normalize(question)
+  const unknown = result.answer === 'Insufficient information.'
+  const broad = result.answer.includes(age.text) && result.answer.includes(amount.text)
+  if ((!unknown && !broad) || rates.test(q) || new RegExp(config.unsupported).test(q)
+    || /\d|[%€$£¥]|\b(age|how old|emi|amortization|repayments?|approved|eligibility|rules|requirements|conditions|overview|summary)\b/.test(q)
+    || /^(?:personal )?loan\??$/.test(q) || q.includes(';') || q.includes('? ')) return result
+  try {
+    const { semanticMatch } = await import('./semantic')
+    const hit = await semanticMatch(question)
+    if (!hit) return result
+    return {
+      answer: hit.text, source: hit.source,
+      topic: hit.source === 'services.json' ? undefined : hit.source.split('.')[0] as Topic,
+      hint: 'Matched by meaning in the banking documents.',
+    }
+  } catch {
+    return { ...result, hint: 'Semantic search is unavailable. ' + result.hint }
+  }
+}
+
 export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) {
-  document.querySelector('.badge')!.textContent = 'Portfolio demo'
+  document.querySelector('.badge')!.textContent = 'Semantic search'
   const examples = document.createElement('div')
   examples.className = 'examples'
   function clearSelection() {
@@ -274,6 +299,7 @@ export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) 
     ['Unknown rate', 'What is the personal loan interest rate?'],
     ['Lost card', 'I lost my debit card. How can I freeze it?'],
     ['Transfers', 'How long does a domestic transfer take?'],
+    ['Shared finances', 'My spouse and I would like to share our finances.'],
   ]) {
     const button = document.createElement('button')
     button.type = 'button'
@@ -293,10 +319,11 @@ export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) 
   input.after(caption, examples)
   const note = document.createElement('p')
   note.className = 'demo-note'
-  note.textContent = 'This demo answers in your browser using fictional banking rules. It cannot access accounts or perform transactions. '
+  note.textContent = 'This demo searches fictional banking rules in your browser. The first semantic search downloads a local model (8 MB). Your questions stay on this device. '
   const link = document.createElement('a')
   link.href = 'https://github.com/QAFerenc/AI-Bank-RAG-Fullstack-Testing'
   link.textContent = 'View code and tests on GitHub'
   note.append(link)
   document.querySelector('main')!.after(note)
+  void import('./semantic').then(module => module.showLicense()).catch(() => {})
 }

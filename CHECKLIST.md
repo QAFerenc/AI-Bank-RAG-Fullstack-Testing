@@ -71,3 +71,13 @@ Added frontend/tests/banking.spec.ts, frontend/playwright.config.ts and backend/
 ## Task 8
 
 Completed README.md, pinned backend/requirements.txt and updated CHECKLIST.md. The normal Uvicorn app passed three HTTP checks. Pytest passed 27 offline tests with one deprecation warning. The build passed and npm test passed all 18 Chromium executions after the browser installation retried successfully. Verified the HTML report and scanned repository files for common credential patterns. Four live tests remain unexecuted because no key was set.
+
+## Semantic retrieval update
+
+- [x] Package a pinned MIT-licensed Model2Vec embedding table for Python and TypeScript.
+- [x] Rank individual rules and service answers by cosine similarity, retaining explicit policy checks.
+- [x] Expose raw retrieval through POST /search and ground Gemini responses in ranked context.
+- [x] Verify eight shared paraphrases, unrelated questions, source links and local extraction.
+- [x] Document the model, deployment, limitations and key-free setup in README.md.
+
+The offline Python suite passed 85 tests. Four optional live Gemini cases were excluded.

@@ -1,16 +1,8 @@
-import json
 import re
-from pathlib import Path
 from typing import NamedTuple
 
-DOCUMENTS = Path(__file__).with_name("documents")
-KEYWORDS = {
-    "mortgage.txt": {"mortgage", "mortgages", "deposit", "downpayment"},
-    "loans.txt": {"loan", "loans", "borrow", "borrowing", "lend", "lending", "borrower"},
-    "accounts.txt": {"account", "accounts", "fee", "fees", "checking", "acct", "maintenance"},
-}
+from .semantic import CONFIG, DOCUMENTS, SERVICES, search
 
-SERVICES = json.loads((DOCUMENTS / "services.json").read_text(encoding="utf-8"))
 RATES = re.compile(r"\b(interest|rates?|apr|apy|aer|yield|emi|monthly (?:re)?payments?|monthly instal{1,2}ments?)\b")
 
 
@@ -29,15 +21,35 @@ class Document(NamedTuple):
     context: str
 
 
-def retrieve(question: str) -> Document | None:
+def rule_document(question: str) -> Document | None:
+    """Full product rules are needed only for deterministic policy checks."""
     q = question.casefold().replace("-", " ")
     q = re.sub(r"\b(?:(?:home|housing|house) loans?|down payment|put down|money down|buy a house)\b", "mortgage", q)
     q = re.sub(r"\bpersonal (?:credit|financing|finance)\b", "loan", q)
     if re.search(r"\b(standing orders?|direct debits?|paper statements?|deposit cash|cash deposits?|standard accounts?|bank accounts?)\b", q):
         return Document("accounts.txt", (DOCUMENTS / "accounts.txt").read_text(encoding="utf-8").strip())
-    words = set(re.findall(r"\w+", q))
-    scores = {name: len(words & keys) for name, keys in KEYWORDS.items()}
-    best = max(scores, key=scores.get)
-    if not scores[best]:
+    if re.search(r"\bmortgages?\b", q):
+        source = "mortgage.txt"
+    elif re.search(r"\b(loans?|borrow|borrowing|lend|lending|borrower)\b", q):
+        source = "loans.txt"
+    elif re.search(r"\b(accounts?|fees?|checking|acct|maintenance)\b", q):
+        source = "accounts.txt"
+    elif re.search(r"\b(deposit|downpayment)\b", q):
+        source = "mortgage.txt"
+    else:
         return None
-    return Document(best, (DOCUMENTS / best).read_text(encoding="utf-8").strip())
+    return Document(source, (DOCUMENTS / source).read_text(encoding="utf-8").strip())
+
+
+def retrieve(question: str, *, require_margin: bool = False) -> Document | None:
+    """Retrieve at most four relevant passages from the highest-ranked source."""
+    if RATES.search(question.casefold()) or re.search(CONFIG["unsupported"], question, re.I):
+        return None
+    hits = search(question)
+    if not hits or hits[0].score < CONFIG["threshold"]:
+        return None
+    best = hits[0]
+    if require_margin and len(hits) > 1 and best.score - hits[1].score < CONFIG["margin"]:
+        return None
+    context = "\n".join(h.text for h in hits if h.source == best.source and h.score >= best.score - .22)
+    return Document(best.source, context)
