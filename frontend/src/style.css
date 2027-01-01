@@ -126,6 +126,8 @@ button:disabled { background: #617e73; cursor: not-allowed }
 h2 { margin: 0 0 12px }
 h2 svg { width: 22px; color: #147355 }
 [data-testid=source] { margin-top: 12px; font-size: 14px; color: #24644d }
+[data-testid=source] a { color: #10644f; font-weight: 600; text-underline-offset: 3px }
+[data-testid=source] a:hover { text-decoration-thickness: 2px }
 [data-testid=error] { color: #9c2a22 }
 footer { justify-content: center; padding: 24px 0; gap: 7px }
 footer svg { width: 17px }

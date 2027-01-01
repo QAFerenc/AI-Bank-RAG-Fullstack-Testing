@@ -54,6 +54,23 @@ function update() {
   count.textContent = question.value.length + ' / 1000'
 }
 
+const documents = new Set(['loans.txt', 'mortgage.txt', 'accounts.txt', 'services.json'])
+
+function showSources(value: string | null) {
+  const files = [...new Set((value ?? '').split(',').map(name => name.trim()).filter(name => documents.has(name)))]
+  source.replaceChildren()
+  source.hidden = files.length === 0
+  for (const [index, file] of files.entries()) {
+    const link = document.createElement('a')
+    link.href = 'https://github.com/QAFerenc/AI-RAG-Fullstack-Testing/blob/main/backend/documents/' + file
+    link.textContent = file
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.title = 'Open ' + file + ' on GitHub in a new tab'
+    source.append(index ? ', ' : 'Source: ', link)
+  }
+}
+
 function clearResult() {
   example.hidden = true
   hint.hidden = true
@@ -108,8 +125,7 @@ form.addEventListener('submit', async event => {
       }
     } else answer.textContent = data.answer
     answer.hidden = false
-    source.textContent = data.source ? 'Source: ' + data.source : ''
-    source.hidden = !data.source
+    showSources(data.source)
   } catch {
     if (pending !== controller) return
     error.textContent = 'The banking assistant is unavailable. Please try again.'
@@ -127,6 +143,5 @@ form.addEventListener('submit', async event => {
 const initial = demoAnswer(question.placeholder)
 example.textContent = question.placeholder
 answer.textContent = initial.answer
-source.textContent = 'Source: ' + initial.source
-source.hidden = false
+showSources(initial.source)
 update()

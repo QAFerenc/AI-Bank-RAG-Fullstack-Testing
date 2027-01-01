@@ -8,6 +8,26 @@ const adult = 'Yes, you can apply for a personal loan. At 44, you meet the minim
 const deposit = 'The minimum mortgage deposit is 20%.'
 const monthlyFee = 'The monthly account fee is EUR 5.'
 const missing = 'Insufficient information.'
+test('links only the documents used by the current answer', async ({ page }) => {
+  await page.goto('./')
+  const links = page.getByTestId('source').getByRole('link')
+  await expect(links).toHaveText(['loans.txt'])
+  for (const [label, file] of [
+    ['Loan age', 'loans.txt'], ['Mortgage deposit', 'mortgage.txt'],
+    ['Account fee', 'accounts.txt'], ['Lost card', 'services.json'],
+  ]) {
+    await page.getByRole('button', { name: label }).click()
+    await expect(links).toHaveText([file])
+    await expect(links).toHaveAttribute('target', '_blank')
+    await expect(links).toHaveAttribute('href',
+      'https://github.com/QAFerenc/AI-RAG-Fullstack-Testing/blob/main/backend/documents/' + file)
+  }
+  await page.getByTestId('question').fill('Compare personal loan and mortgage terms')
+  await page.getByTestId('ask-button').click()
+  await expect(links).toHaveText(['loans.txt', 'mortgage.txt'])
+  await page.getByTestId('clear-button').click()
+  await expect(links).toHaveCount(0)
+})
 const generalAge = rule + ' The documents do not specify a minimum age for other banking products.'
 test('highlights only the selected example until editing or clearing', async ({ page }) => {
   await page.goto('./')

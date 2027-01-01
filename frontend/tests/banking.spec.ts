@@ -37,6 +37,8 @@ for (const [question, answer, source] of [
     expect((await request).postDataJSON()).toEqual({ question })
     await expect(page.getByTestId('answer')).toHaveText(answer)
     await expect(page.getByTestId('source')).toHaveText('Source: ' + source)
+    await expect(page.getByTestId('source').getByRole('link')).toHaveAttribute('href',
+      'https://github.com/QAFerenc/AI-RAG-Fullstack-Testing/blob/main/backend/documents/' + source)
   })
 }
 
