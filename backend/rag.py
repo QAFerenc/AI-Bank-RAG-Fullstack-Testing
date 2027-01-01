@@ -33,6 +33,8 @@ def retrieve(question: str) -> Document | None:
     q = question.casefold().replace("-", " ")
     q = re.sub(r"\b(?:(?:home|housing|house) loans?|down payment|put down|money down|buy a house)\b", "mortgage", q)
     q = re.sub(r"\bpersonal (?:credit|financing|finance)\b", "loan", q)
+    if re.search(r"\b(standing orders?|direct debits?|paper statements?|deposit cash|cash deposits?|standard accounts?|bank accounts?)\b", q):
+        return Document("accounts.txt", (DOCUMENTS / "accounts.txt").read_text(encoding="utf-8").strip())
     words = set(re.findall(r"\w+", q))
     scores = {name: len(words & keys) for name, keys in KEYWORDS.items()}
     best = max(scores, key=scores.get)

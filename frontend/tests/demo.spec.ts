@@ -1,7 +1,10 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const policyCases: string[][] = JSON.parse(readFileSync(new URL('../../backend/tests/policy_cases.json', import.meta.url), 'utf8'))
 
 const rule = 'The minimum age for a personal loan is 18 years.'
-const adult = 'At 44, you meet the minimum age of 18 for a personal loan. The document doesn’t say whether the loan would be approved.'
+const adult = 'Yes, you can apply for a personal loan. At 44, you meet the minimum age of 18. Test Bank has no maximum age. To qualify, you need at least €1,200 in net monthly income and a credit and affordability check.'
 const deposit = 'The minimum mortgage deposit is 20%.'
 const monthlyFee = 'The monthly account fee is EUR 5.'
 const missing = 'Insufficient information.'
@@ -105,17 +108,17 @@ const scenarios: [string, string[]][] = [
   ['How do I get my bank statements?', ['PDFs']],
   ['What is my IBAN?', ['Account details']],
   ['How much can I borrow? Mortgage deposit? Monthly account fee?', ['25,000', '20%', 'EUR 5']],
-  ['I’m 44. Can I borrow €20,000 for 4 years?', ['At 44', 'EUR 20,000 is within', 'term is within']],
-  ['How long does it take to get a loan approved?', [missing]],
+  ['I’m 44. Can I borrow €20,000 for 4 years?', ['Yes, you can apply for €20,000 over 4 years.', 'At 44', '€25,000', '5 years']],
+  ['How long does it take to get a loan approved?', ['2 business days']],
   ['How long can I take to repay a personal loan?', ['60 months']],
-  ['What is the minimum personal loan amount?', [missing]],
+  ['What is the minimum personal loan amount?', ['EUR 100']],
   ['I am 44 years, can I take a loan?', [adult]],
   ['Can my son get a loan? He is 21.', ['person aged 21', 'Approval is not guaranteed']],
   ['How much can I borrow and what is the interest rate?', ['EUR 25,000', missing]],
   ['What is the loan limit and how much is a mortgage deposit?', ['EUR 25,000', '20%']],
   ['Can I repay a loan in 72mo?', ['term exceeds', '60 months']],
   ['Can I borrow €30,000 for six years?', ['exceeds the limit by EUR 5,000', 'term exceeds', '60 months']],
-  ['I am 44 yo, can I take a loan of 20k?', ['At 44', 'EUR 20,000 is within', 'Approval is not guaranteed']],
+  ['I am 44 yo, can I take a loan of 20k?', ['At 44', 'apply for €20,000', 'credit and affordability check']],
   ['Could I borrow 25 thousand euros over five years?', ['EUR 25,000 is within', 'term is within']],
   ['I’m seventeen, would I qualify for a personal loan?', ['No.', '18 years']],
   ['How much can I borrow and how long do I have to pay it back?', ['EUR 25,000', '60 months']],
@@ -127,11 +130,21 @@ const scenarios: [string, string[]][] = [
   ['What is the minimun mortage depsoit?', ['20%']],
   ['Is it free to open an account and what does it cost per month?', ['free', 'EUR 5']],
   ['What will my bank account cost over 12 months?', ['EUR 5', 'EUR 60']],
-  ['Can I get a loan approved online?', [missing]],
+  ['Can I get a loan approved online?', ['still require review']],
   ['How much are the monthly repayments on a €10,000 loan?', [missing]],
-  ['What is the maximum age for a personal loan?', [missing]],
   ['What are your opening hours?', [missing]],
 ]
+
+for (const [question, topic, ...parts] of policyCases) {
+  test(question, async ({ page }) => {
+    await page.goto('./')
+    await page.getByTestId('question').fill(question)
+    await page.getByTestId('ask-button').click()
+    await expect(page.getByTestId('source')).toHaveText('Source: ' + topic + '.txt')
+    for (const part of parts) await expect(page.getByTestId('answer')).toContainText(part)
+    if (parts.includes('No')) await expect(page.getByTestId('answer')).not.toContainText('Yes, you can apply')
+  })
+}
 
 for (const [question, parts] of scenarios) {
   test(question, async ({ page }) => {

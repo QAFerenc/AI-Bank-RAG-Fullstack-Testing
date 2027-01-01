@@ -1,6 +1,14 @@
 import pytest
 
 from backend.rag import retrieve
+from backend.policy import TOPICS, DOCUMENTS
+
+
+def test_policy_references_match_exactly_one_document_line():
+    for product, rules in TOPICS.items():
+        lines = (DOCUMENTS / f"{product}.txt").read_text(encoding="utf-8").splitlines()
+        for rule in rules:
+            assert sum(line.startswith(rule["start"]) for line in lines) == 1, rule
 
 
 @pytest.mark.parametrize("question, source, fact", [

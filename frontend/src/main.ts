@@ -96,7 +96,17 @@ form.addEventListener('submit', async event => {
       hint.hidden = false
     }
     answer.classList.remove('empty')
-    answer.textContent = data.answer
+    const [first, ...rest] = data.answer.split('\n') as string[]
+    if (rest.length && /^(Yes|No)[,.]/.test(first)) {
+      const decision = document.createElement('strong')
+      decision.textContent = first
+      answer.replaceChildren(decision)
+      for (const line of rest) {
+        const detail = document.createElement('span')
+        detail.textContent = ' ' + line
+        answer.append(detail)
+      }
+    } else answer.textContent = data.answer
     answer.hidden = false
     source.textContent = data.source ? 'Source: ' + data.source : ''
     source.hidden = !data.source

@@ -2,6 +2,7 @@ import loans from '../../backend/documents/loans.txt?raw'
 import mortgage from '../../backend/documents/mortgage.txt?raw'
 import accounts from '../../backend/documents/accounts.txt?raw'
 import services from '../../backend/documents/services.json'
+import topics from '../../backend/documents/topics.json'
 import { normalize, readAge, readMoney, readMonths } from './language'
 
 const documents = { loans, mortgage, accounts }
@@ -14,8 +15,13 @@ function fact(topic: Topic, phrase: string) {
   return { text, limit: Number(text.match(/[\d,]+/)?.[0].replaceAll(',', '')) }
 }
 const age = fact('loans', 'minimum age')
-const amount = fact('loans', 'amount')
-const loanTerm = fact('loans', 'period')
+const amount = fact('loans', 'maximum personal loan amount')
+const minimum = fact('loans', 'minimum personal loan amount')
+const income = fact('loans', 'minimum verified net monthly income')
+const minimumTerm = fact('loans', 'minimum personal loan term')
+const approval = fact('loans', 'Approval is not guaranteed')
+const upperAge = fact('loans', 'no maximum age')
+const loanTerm = fact('loans', 'maximum repayment period')
 const deposit = fact('mortgage', 'deposit')
 const mortgageTerm = fact('mortgage', 'period')
 const opening = fact('accounts', 'Opening')
@@ -23,12 +29,13 @@ const fee = fact('accounts', 'monthly')
 const money = (n: number) => 'EUR ' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 const hints = {
-  loans: 'The loan document covers minimum age, maximum amount and repayment time. Try “Can I borrow €20,000 for 4 years?”',
+  loans: 'Ask about age, income, pensions, fees, application steps or repayment limits.',
   accounts: 'The account document covers opening costs and monthly fees. Try “How much will I pay over 12 months?”',
   mortgage: 'The mortgage document covers the minimum deposit and longest term. Try “Is 15% down enough?”',
 }
 
 function topicFor(q: string): Topic | undefined {
+  if (/\b(standing orders?|direct debits?|paper statements?|deposit cash|cash deposits?)\b/.test(q)) return 'accounts'
   if (/\b(property|flat|apartment|house|home buyer|homebuyer|housing finance)\b/.test(q)) return 'mortgage'
   if (/\b(borrower|borrowing power|personal finance|unsecured credit|pay back money)\b/.test(q)) return 'loans'
   if (/\b(bank charges|maintenance charges?|current a\/c|banking costs?|checking|acct)\b/.test(q)) return 'accounts'
@@ -40,13 +47,19 @@ function topicFor(q: string): Topic | undefined {
   if (/\b(repayment|repay|pay back)\b/.test(q) && /\b(personal|money)\b/.test(q)) return 'loans'
 }
 
-function ageAnswer(q: string, years?: number) {
-  if (years === undefined || !/\b(can|could|eligible|allowed|qualify|apply|old enough|possible|able|approved|get|take|want|need)\b/.test(q)) return age.text
+function ageAnswer(q: string, years?: number, sum?: number, months?: number) {
+  if (years === undefined) return age.text
   if (years < age.limit) return 'No. ' + age.text
   if (/\b(he|she|daughter|son|person|someone|they)\b/.test(q) || /\ban? \d+ years old\b/.test(q)) {
-    return 'A person aged ' + years + ' meets the minimum age requirement. ' + age.text + ' Approval is not guaranteed.'
+    return 'Yes, a person aged ' + years + ' can apply based on age. ' + upperAge.text + ' ' + approval.text
   }
-  return 'At ' + years + ', you meet the minimum age of ' + age.limit + ' for a personal loan. The document doesn’t say whether the loan would be approved.'
+  const duration = months && months % 12 === 0 ? months / 12 + (months === 12 ? ' year' : ' years') : months + ' months'
+  const request = sum ? '€' + sum.toLocaleString('en-US') : 'a personal loan'
+  const headline = 'Yes, you can apply for ' + request + (months ? ' over ' + duration : '') + '.'
+  const details = sum || months
+    ? 'At ' + years + ', you meet the age requirement.' + (sum ? ' The loan limit is €' + amount.limit.toLocaleString('en-US') + (months ? ' and the longest term is ' + loanTerm.limit / 12 + ' years.' : '.') : '')
+    : 'At ' + years + ', you meet the minimum age of ' + age.limit + '. Test Bank has no maximum age.'
+  return [headline, details, 'To qualify, you need at least €' + income.limit.toLocaleString('en-US') + ' in net monthly income and a credit and affordability check.'].join('\n')
 }
 
 function termAnswer(q: string, home: boolean) {
@@ -54,6 +67,8 @@ function termAnswer(q: string, home: boolean) {
   const months = readMonths(q)
   if (months === undefined) return rule.text
   if (!months) return 'Please specify a positive repayment period.'
+  const floor = home ? fact('mortgage', 'minimum mortgage term') : minimumTerm
+  if (months < floor.limit * (home ? 12 : 1)) return 'That term is too short. ' + floor.text
   const maximum = rule.limit * (home ? 12 : 1)
   return (months > maximum ? 'That term exceeds the limit. ' : 'That term is within the limit. ') + rule.text
 }
@@ -61,20 +76,31 @@ function termAnswer(q: string, home: boolean) {
 function loanAnswers(q: string) {
   const answers: string[] = []
   const years = readAge(q)
-  const sum = readMoney(q)
+  const sum = readMoney(q.replace(/\b\d{3} years old\b/g, ''))
+    ?? (/\b(?:borrow|loan of|loan for) (\d{1,2})\b(?!\s*(?:years|months|%))/.test(q)
+      ? Number(q.match(/\b(?:borrow|loan of|loan for) (\d{1,2})\b/)![1]) : undefined)
+  const months = readMonths(q)
+  if (years !== undefined && years >= age.limit && (sum !== undefined || months !== undefined)) {
+    const problems: string[] = []
+    if (sum !== undefined && (sum < minimum.limit || sum > amount.limit)) problems.push(sum < minimum.limit ? minimum.text : amount.text)
+    if (months !== undefined && (months < minimumTerm.limit || months > loanTerm.limit)) problems.push(months < minimumTerm.limit ? minimumTerm.text : loanTerm.text)
+    if (problems.length) return ['No, the requested loan falls outside the limits.', ...problems]
+    return [ageAnswer(q, years, sum, months)]
+  }
   const wantsAge = years !== undefined || /\b(age|old enough|how old|youngest|underage|minors?|under 18|years old|adult|eligible|qualify|eligibility)\b/.test(q)
   const wantsTerm = asksTerm(q)
   const wantsAmount = sum !== undefined || /\b(amount|how much|how big|how large|how high|largest|biggest|most|ceiling|cap|size|upper limit)\b/.test(q)
     || (!wantsAge && !wantsTerm && /\b(maximum|max|limit)\b/.test(q))
   if (wantsAge) answers.push(ageAnswer(q, years))
   if (wantsAmount && !/\b(minimum|min|smallest|least) (amount|loan size|loan amount)\b/.test(q)) {
-    if (sum && sum > amount.limit) answers.push(money(sum) + ' exceeds the limit by ' + money(sum - amount.limit) + '. ' + amount.text)
+    if (sum !== undefined && sum < minimum.limit) answers.push(money(sum) + ' is below the minimum. ' + minimum.text)
+    else if (sum && sum > amount.limit) answers.push(money(sum) + ' exceeds the limit by ' + money(sum - amount.limit) + '. ' + amount.text)
     else if (sum) answers.push(money(sum) + ' is within the ' + money(amount.limit) + ' limit. Approval is not guaranteed.')
     else answers.push(amount.text)
   }
   if (wantsTerm) answers.push(termAnswer(q, false))
   if (!answers.length && /\b(get|apply|take|need|want|available|requirements|conditions|rules|criteria|offer|can i borrow|can you lend)\b/.test(q)) {
-    answers.push(age.text, amount.text, loanTerm.text, 'The document doesn’t say whether the loan would be approved.')
+    answers.push(age.text, upperAge.text, minimum.text, amount.text, minimumTerm.text, loanTerm.text, income.text, approval.text)
   }
   return answers
 }
@@ -131,6 +157,35 @@ const entries = services.map(({ subject, intent, answer }) => ({
   answer,
 }))
 
+function policyAnswers(topic: Topic, q: string) {
+  const answers = topics[topic]
+    .filter(rule => new RegExp('\\b(?:' + rule.pattern + ')\\b').test(q))
+    .map(rule => fact(topic, rule.start).text)
+  if (topic !== 'loans' || !answers.length) return answers
+  const years = readAge(q)
+  const pay = q.match(/\b(?:earn|income|salary|pension|wages)(?: is| of)?\s*€?\s*(\d+(?:\.\d+)?)\s*€?/)
+  const monthly = pay && !/\b(gross|annual|weekly|daily|over 12 months|1 years)\b|[$£¥]|dollars|pounds/.test(q)
+  const lowIncome = monthly && Number(pay[1]) < income.limit
+  const request = pay ? q.replace(pay[0], ' ') : q
+  const amountRequest = request.match(/\b(?:borrow|loan of|loan for)\s*€?\s*(\d+(?:\.\d+)?)\b(?!\s*(?:months|years|%))/)
+  const months = readMonths(request)
+  const checks: string[] = []
+  if (amountRequest && !/[$£¥]|dollars|pounds/.test(request)) {
+    const sum = Number(amountRequest[1])
+    if (sum < minimum.limit) checks.push(minimum.text)
+    if (sum > amount.limit) checks.push(amount.text)
+  }
+  if (months !== undefined && (months < minimumTerm.limit || months > loanTerm.limit)) checks.push(termAnswer(request, false))
+  if (years !== undefined && years < age.limit) checks.push(age.text)
+  if (lowIncome) checks.push('If this is your net monthly income, it falls below the income threshold.')
+  if (checks.length) answers.unshift('No, under the stated conditions.', ...checks)
+  else if (years !== undefined) answers.unshift(ageAnswer(q, years))
+  if (monthly && !lowIncome) answers.push('If this is your net monthly income, it meets the income threshold.')
+  if (lowIncome) answers.push(income.text)
+  if (years === undefined && (pay || /\b(pension|pensioner|retired|retiree|retirement)\b/.test(q))) answers.push(income.text, approval.text)
+  return [...new Set(answers)].filter(line => !answers.some(other => other !== line && other.includes(line)))
+}
+
 function answerPart(q: string, previous?: Topic) {
   const generalAge = /^(?:(?:(?:what(?: is|'s)|what about|tell me) (?:the )?)?min(?:imum)? age(?: requirement)?|how old (?:do i (?:have|need) to|must i) be)(?: please)?[.!]*$/.test(q)
   if (generalAge && !previous) {
@@ -141,7 +196,7 @@ function answerPart(q: string, previous?: Topic) {
   }
   const explicit = topicFor(q)
   const followUp = /^(and|but|what about|how about|what if|can i|how (much|long|old)|is it|what does it|what is the|what's the|does it|i am|i'm|\d+|€)\b/.test(q)
-  const topic = explicit ?? (followUp || rates.test(q) || asksTerm(q) || readMoney(q) !== undefined || /\b(limit|maximum|minimum|fees?|age)\b/.test(q) ? previous : undefined)
+  const topic = explicit ?? (followUp || rates.test(q) || asksTerm(q) || readMoney(q) !== undefined || /\b(limit|maximum|minimum|fees?|age|income|salary|pension|retired|collateral|guarantor|credit score)\b/.test(q) ? previous : undefined)
   const source = topic ? topic + '.txt' : null
   const hint = topic ? hints[topic] : 'Try asking about personal loan limits, a mortgage down payment or bank account fees.'
   const unknown = { answer: 'Insufficient information.', source, topic, hint }
@@ -152,6 +207,10 @@ function answerPart(q: string, previous?: Topic) {
   const definition = /\b(apr|apy|aer)\b/.test(q) && matches.some(entry => entry.answer.startsWith('APR means'))
   if (!definition && (rates.test(q) || /\b(emi|amortization|fixed or variable|monthly payment|how much (?:will|would) i repay)\b/.test(q))) {
     return { ...unknown, hint: 'The fictional bank publishes no interest rates or APRs. I can’t quote a rate or calculate monthly repayments. ' + hint }
+  }
+  if (topic && !/\b(credit card|international|overseas|foreign|car|student|business|auto|savings account)\b/.test(q)) {
+    const policy = policyAnswers(topic, q)
+    if (policy.length) return { answer: policy.join('\n'), source, topic, hint: '' }
   }
   if (matches.length && !/\b(credit card|international|overseas|foreign|car loan|student loan|business)\b/.test(q)) {
     return { answer: matches.map(entry => entry.answer).join('\n'), source: 'services.json', topic: explicit, hint: '' }
@@ -182,8 +241,9 @@ export function demoAnswer(question: string, previous?: Topic) {
   for (const part of parts) {
     const last = groups.at(-1)
     if (last && !rates.test(last) && !rates.test(part) &&
+      ((readAge(last) !== undefined && !topicFor(last) && topicFor(part) === 'loans') ||
       ((!topicFor(last) && !entries.some(e => e.subject.test(last)) && !previous) ||
-       (!topicFor(part) && !entries.some(e => e.subject.test(part)) && !/^(what|how|is|do|can|are)\b/.test(part)))) {
+       (!topicFor(part) && !entries.some(e => e.subject.test(part)) && !/^(what|how|is|do|can|are)\b/.test(part))))) {
       groups[groups.length - 1] += ' and ' + part
     } else groups.push(part)
   }
@@ -227,7 +287,10 @@ export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) 
     }
     examples.append(button)
   }
-  input.after(examples)
+  const caption = document.createElement('p')
+  caption.className = 'examples-label'
+  caption.textContent = 'Try an example'
+  input.after(caption, examples)
   const note = document.createElement('p')
   note.className = 'demo-note'
   note.textContent = 'This demo answers in your browser using fictional banking rules. It cannot access accounts or perform transactions. '

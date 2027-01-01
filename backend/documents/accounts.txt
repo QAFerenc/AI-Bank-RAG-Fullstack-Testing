@@ -1,2 +1,13 @@
 The monthly account fee is EUR 5.
 Opening a standard bank account is free.
+A joint standard account can have two holders. Both must verify their identity.
+Open a standard account online or at a branch with photo ID and proof of address.
+A standard account requires no opening deposit.
+Manage direct debits under Payments → Direct debits. Cancelling a mandate does not cancel the underlying contract.
+Create or cancel standing orders under Payments → Scheduled transfers.
+Standard accounts are denominated in euros only.
+A standard account includes one debit card at no extra monthly cost.
+The standard monthly account fee cannot be waived.
+Paper statements cost EUR 2 each. Digital statements are free.
+Standard account verification usually takes 1 business day.
+Cash deposits into a standard account are free at Test Bank branches.

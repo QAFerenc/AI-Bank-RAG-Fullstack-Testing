@@ -4,6 +4,14 @@
 
 The page opens with an answered example, “What is the minimum age?” Only personal loans have a documented minimum age. The example runs locally and leaves the conversation empty.
 
+### Fictional lending policy
+
+Test Bank accepts personal loan applications from adults aged 18 and up, with no upper age limit. An 88-year-old can apply. The demo checks the details supplied and cannot grant approval. The example policy requires verified net monthly income of at least EUR 1,200 and counts regular pensions. Personal loans range from EUR 100 to EUR 25,000 over 3 to 60 months. A credit and affordability review is still required.
+
+The three product text files include rules for fees, repayment, residency, documentation, mortgages and account services. The browser and API use [topic patterns](backend/documents/topics.json) to find matching sentences. Each prefix must identify one line in the corresponding document. [Shared examples](backend/tests/policy_cases.json) exercise both implementations. These fictional thresholds and timelines are for testing only.
+
+Try “I am 88, can I take a loan?”, “Can I apply with a pension of €900 for a personal loan?”, “How long is mortgage preapproval valid?” or “Can I open a joint account?”
+
 Select **Mortgage deposit** to calculate the deposit on a sample property, then ask “What about 15%?” to compare it with the minimum. Clear resets the last topic. Try **Unknown rate** to see how missing information is handled.
 
 The static demo uses browser-side rules over three product documents and a [shared service catalog](backend/documents/services.json). Questions stay in your browser. All products, limits and app instructions are fictional. The assistant cannot access accounts or execute transactions.
@@ -122,8 +130,8 @@ Future work could measure retrieval accuracy on paraphrases, expand the live eva
 
 | Check | Result on Windows |
 | --- | --- |
-| Python unit and API suite | 42 passed, 4 live cases deselected |
-| Static demo Chromium | 77 passed |
+| Python unit and API suite | 71 passed, 4 live cases deselected |
+| Static demo Chromium | Includes 28 scenarios shared with the API suite |
 | TypeScript and Vite production build | Passed |
 | Desktop Chromium | 9 passed |
 | Mobile Chromium emulation | 9 passed |

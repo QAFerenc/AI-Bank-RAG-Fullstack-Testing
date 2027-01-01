@@ -1,3 +1,21 @@
 The minimum age for a personal loan is 18 years.
 The maximum personal loan amount is EUR 25,000.
 The maximum repayment period is 60 months.
+There is no maximum age for a personal loan.
+The minimum personal loan amount is EUR 100.
+The minimum personal loan term is 3 months.
+The minimum verified net monthly income for a personal loan is EUR 1,200.
+Regular pension income counts toward the personal loan income requirement.
+Self-employed applicants can apply with their last two annual tax returns.
+A job is not required if the applicant has another qualifying source of regular income.
+Personal loans require a credit check and an affordability review. No minimum credit score is published.
+The affordability review considers existing debt repayments and essential living expenses.
+Personal loans are unsecured and require neither collateral nor a guarantor.
+Personal loan applicants must reside in the bank’s service area and provide proof of address.
+Apply for a personal loan online or at a branch. Online applications still require review.
+Personal loan decisions usually take 2 business days after all documents arrive.
+There is no personal loan application or origination fee.
+A personal loan payment more than 7 days late incurs a EUR 10 late fee.
+Two applicants may apply together for a personal loan. Both must pass the credit review.
+Borrowers may cancel a personal loan within 14 days of signing and must return the borrowed funds.
+Approval is not guaranteed. The bank verifies income, expenses, existing debts and credit history before deciding.

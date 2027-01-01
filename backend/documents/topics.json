@@ -1,0 +1,168 @@
+{
+  "loans": [
+    {
+      "pattern": "maximum age|max age|upper age|age limit|oldest|too old|senior",
+      "start": "There is no maximum age"
+    },
+    {
+      "pattern": "minimum (?:personal )?loan amount|minimum amount|smallest loan|least i can borrow",
+      "start": "The minimum personal loan amount"
+    },
+    {
+      "pattern": "minimum (?:(?:personal )?loan |repayment )?(?:term|period)|shortest",
+      "start": "The minimum personal loan term"
+    },
+    {
+      "pattern": "income|salary|earn|earnings|wages|paycheck",
+      "start": "The minimum verified net monthly"
+    },
+    {
+      "pattern": "pension|pensioner|retired|retiree|retirement",
+      "start": "Regular pension income counts toward"
+    },
+    {
+      "pattern": "self employed|freelance|freelancer",
+      "start": "Self-employed applicants can apply with"
+    },
+    {
+      "pattern": "job|employment|employed|unemployed",
+      "start": "A job is not required"
+    },
+    {
+      "pattern": "credit check|credit history|credit score|bad credit|credit rating",
+      "start": "Personal loans require a credit"
+    },
+    {
+      "pattern": "debt|existing loans?|affordability|other loans?",
+      "start": "The affordability review considers existing"
+    },
+    {
+      "pattern": "collateral|security|secured|unsecured|guarantor",
+      "start": "Personal loans are unsecured and"
+    },
+    {
+      "pattern": "residency|resident|residence|nonresident",
+      "start": "Personal loan applicants must reside"
+    },
+    {
+      "pattern": "online|how (?:do i |can i |to )?apply",
+      "start": "Apply for a personal loan"
+    },
+    {
+      "pattern": "approval time|how fast|how soon|processing time|how long .*?(?:approved|approval|decision)",
+      "start": "Personal loan decisions usually take"
+    },
+    {
+      "pattern": "fees?|origination|processing charge",
+      "start": "There is no personal loan"
+    },
+    {
+      "pattern": "missed payment|late payments?|late fees?|pay late",
+      "start": "A personal loan payment more"
+    },
+    {
+      "pattern": "joint|co borrower|co applicant",
+      "start": "Two applicants may apply together"
+    },
+    {
+      "pattern": "cancel|cooling off|change my mind",
+      "start": "Borrowers may cancel a personal"
+    },
+    {
+      "pattern": "approval guaranteed|guaranteed approval",
+      "start": "Approval is not guaranteed. The"
+    }
+  ],
+  "mortgage": [
+    {
+      "pattern": "minimum (?:mortgage )?term|shortest",
+      "start": "The minimum mortgage term is"
+    },
+    {
+      "pattern": "loan to value|ltv|how much can i borrow|maximum financing",
+      "start": "Mortgage financing covers up to"
+    },
+    {
+      "pattern": "valuation|appraisal|appraised",
+      "start": "A property appraisal is required"
+    },
+    {
+      "pattern": "insurance|insured",
+      "start": "Buildings insurance is required before"
+    },
+    {
+      "pattern": "joint|co applicant|co borrower",
+      "start": "A joint mortgage allows up"
+    },
+    {
+      "pattern": "first time|first home|first buyer",
+      "start": "First-time buyers must meet the"
+    },
+    {
+      "pattern": "income|salary|payslips",
+      "start": "Mortgage applicants must provide their"
+    },
+    {
+      "pattern": "online|how (?:do i |can i |to )?apply",
+      "start": "Start a mortgage application online"
+    },
+    {
+      "pattern": "approval time|processing time|how long .*?(?:approved|approval|decision)",
+      "start": "Mortgage decisions usually take 10"
+    },
+    {
+      "pattern": "preapproval|pre approval|offer valid|offer last",
+      "start": "Mortgage preapproval is valid for"
+    },
+    {
+      "pattern": "overpay|overpayments?|early repayment",
+      "start": "Mortgage borrowers may repay up"
+    }
+  ],
+  "accounts": [
+    {
+      "pattern": "joint|second holder",
+      "start": "A joint standard account can"
+    },
+    {
+      "pattern": "online|how (?:do i |can i |to )?open",
+      "start": "Open a standard account online"
+    },
+    {
+      "pattern": "opening deposit|initial deposit|deposit to open",
+      "start": "A standard account requires no"
+    },
+    {
+      "pattern": "direct debits?",
+      "start": "Manage direct debits under Payments"
+    },
+    {
+      "pattern": "standing orders?",
+      "start": "Create or cancel standing orders"
+    },
+    {
+      "pattern": "currency|currencies|foreign currency",
+      "start": "Standard accounts are denominated in"
+    },
+    {
+      "pattern": "debit card|card included",
+      "start": "A standard account includes one"
+    },
+    {
+      "pattern": "waive|waived|waiver",
+      "start": "The standard monthly account fee"
+    },
+    {
+      "pattern": "paper statements?|postal statements?",
+      "start": "Paper statements cost EUR 2"
+    },
+    {
+      "pattern": "processing time|how long .*?open",
+      "start": "Standard account verification usually takes"
+    },
+    {
+      "pattern": "cash deposits?|deposit cash",
+      "start": "Cash deposits into a standard"
+    }
+  ]
+}

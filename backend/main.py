@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .llm import INSUFFICIENT, LLMError, generate_answer
 from .rag import RATES, retrieve, service_answers
+from .policy import policy_answer
 
 logger = logging.getLogger(__name__)
 GENERAL_AGE = re.compile(
@@ -53,6 +54,10 @@ def create_app(provider: Callable[[str, str], str] = generate_answer) -> FastAPI
         document = retrieve(question)
         if RATES.search(question.casefold()) and not any(s.startswith("APR means") for s in services):
             return Answer(answer=INSUFFICIENT, source=document.source if document else None)
+        if document:
+            policy = policy_answer(question, document)
+            if policy:
+                return Answer(answer=policy, source=document.source)
         if services:
             return Answer(answer="\n".join(services), source="services.json")
         if not document:
@@ -70,6 +75,8 @@ def create_app(provider: Callable[[str, str], str] = generate_answer) -> FastAPI
         parts = re.split(r"(?<=[?;])\s+|\s+and\s+(?=what\b|how\b|can\b|does\b|is\b)", body.question, flags=re.I)
         if len(parts) > 5:
             raise HTTPException(422, "Ask up to five questions at once.")
+        if len(parts) == 2 and not retrieve(parts[0]) and re.search(r"\b(i am|i'm|i’m|aged?|years? old|yo|retired|pension|income|salary)\b", parts[0], re.I):
+            parts = [body.question]
         results: list[Answer] = []
         for part in parts:
             results.append(answer_one(part, results[-1].source if results else None))

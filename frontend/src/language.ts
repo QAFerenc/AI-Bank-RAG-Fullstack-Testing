@@ -56,7 +56,8 @@ export function normalize(text: string) {
 }
 
 export function readAge(q: string) {
-  const match = q.match(/\b(\d{1,3})\s*(?:years\s*old|y[./\s]?o)\b/)
+  const match = q.match(/\b(\d{1,3})\s*(?:years\s*old|y[./\s]?o|yrs? old)\b/)
+    ?? q.match(/^(?:what about |how about )?(\d{1,2})(?:[,.!?]|$)/)
     ?? q.match(/\b(?:aged?|at|i am|i'm|im|he is|she is|son is|daughter is|turned|turning|my age is|age of)\s+(\d{1,3})\b(?!\s*(?:months|years|%|€|[.,]\d))/)
   return match ? Number(match[1]) : undefined
 }

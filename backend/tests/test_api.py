@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -18,6 +20,19 @@ def test_health(api):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.parametrize("case", json.loads(Path(__file__).with_name("policy_cases.json").read_text(encoding="utf-8")))
+def test_policy_questions(api, case):
+    question, topic, *expected = case
+    client, provider = api
+    data = client.post("/ask", json={"question": question}).json()
+    assert data["source"] == topic + ".txt"
+    for phrase in expected:
+        assert phrase in data["answer"]
+    if "No" in expected:
+        assert "Yes, you can apply" not in data["answer"]
+    provider.assert_not_called()
 
 
 @pytest.mark.parametrize("question, expected", [
