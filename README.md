@@ -1,6 +1,6 @@
-# AI Banking Assistant
+# AI-Bank-RAG-Fullstack-Testing
 
-**[Try the public demo](https://qaferenc.github.io/AI-RAG-Fullstack-Testing/)** · [Browser tests](frontend/tests/banking.spec.ts) · [Backend tests](backend/tests)
+**[Try the public demo](https://qaferenc.github.io/AI-Bank-RAG-Fullstack-Testing/)** · [Browser tests](frontend/tests/banking.spec.ts) · [Backend tests](backend/tests)
 
 The page opens with an answered example, “What is the minimum age?” Only personal loans have a documented minimum age. The example runs locally and leaves the conversation empty.
 
@@ -54,8 +54,8 @@ flowchart LR
 Use Python 3.12 and a recent Node.js with npm. The verified environment used Python 3.12.16 and Node.js 26.13.1. Use a terminal or cloud workspace. If already in the repository root, skip the clone and directory change. No editor or paid infrastructure is required. Initial dependency and browser downloads need network access.
 
 ```sh
-git clone https://github.com/QAFerenc/AI-RAG-Fullstack-Testing.git
-cd AI-RAG-Fullstack-Testing
+git clone https://github.com/QAFerenc/AI-Bank-RAG-Fullstack-Testing.git
+cd AI-Bank-RAG-Fullstack-Testing
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements.txt

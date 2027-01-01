@@ -62,7 +62,7 @@ function showSources(value: string | null) {
   source.hidden = files.length === 0
   for (const [index, file] of files.entries()) {
     const link = document.createElement('a')
-    link.href = 'https://github.com/QAFerenc/AI-RAG-Fullstack-Testing/blob/main/backend/documents/' + file
+    link.href = 'https://github.com/QAFerenc/AI-Bank-RAG-Fullstack-Testing/blob/main/backend/documents/' + file
     link.textContent = file
     link.target = '_blank'
     link.rel = 'noopener noreferrer'

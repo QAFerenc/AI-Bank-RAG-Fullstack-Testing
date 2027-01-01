@@ -295,7 +295,7 @@ export function showExamples(form: HTMLFormElement, input: HTMLTextAreaElement) 
   note.className = 'demo-note'
   note.textContent = 'This demo answers in your browser using fictional banking rules. It cannot access accounts or perform transactions. '
   const link = document.createElement('a')
-  link.href = 'https://github.com/QAFerenc/AI-RAG-Fullstack-Testing'
+  link.href = 'https://github.com/QAFerenc/AI-Bank-RAG-Fullstack-Testing'
   link.textContent = 'View code and tests on GitHub'
   note.append(link)
   document.querySelector('main')!.after(note)

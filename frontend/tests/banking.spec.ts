@@ -38,7 +38,7 @@ for (const [question, answer, source] of [
     await expect(page.getByTestId('answer')).toHaveText(answer)
     await expect(page.getByTestId('source')).toHaveText('Source: ' + source)
     await expect(page.getByTestId('source').getByRole('link')).toHaveAttribute('href',
-      'https://github.com/QAFerenc/AI-RAG-Fullstack-Testing/blob/main/backend/documents/' + source)
+      'https://github.com/QAFerenc/AI-Bank-RAG-Fullstack-Testing/blob/main/backend/documents/' + source)
   })
 }
 

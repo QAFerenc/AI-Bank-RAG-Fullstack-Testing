@@ -1,4 +1,4 @@
-﻿# AI-RAG-Fullstack-Testing development checklist
+﻿# AI-Bank-RAG-Fullstack-Testing development checklist
 
 Scope follows the project brief. Complete tasks in order.
 

@@ -20,7 +20,7 @@ test('links only the documents used by the current answer', async ({ page }) => 
     await expect(links).toHaveText([file])
     await expect(links).toHaveAttribute('target', '_blank')
     await expect(links).toHaveAttribute('href',
-      'https://github.com/QAFerenc/AI-RAG-Fullstack-Testing/blob/main/backend/documents/' + file)
+      'https://github.com/QAFerenc/AI-Bank-RAG-Fullstack-Testing/blob/main/backend/documents/' + file)
   }
   await page.getByTestId('question').fill('Compare personal loan and mortgage terms')
   await page.getByTestId('ask-button').click()
